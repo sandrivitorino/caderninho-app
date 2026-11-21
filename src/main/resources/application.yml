@@ -7,6 +7,10 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+    properties:
+      # Instantes (Instant) são gravados em colunas TIMESTAMP, sempre em UTC.
+      hibernate.type.preferred_instant_jdbc_type: TIMESTAMP
+      hibernate.jdbc.time_zone: UTC
 
 # Usuários e chave do "lembrar de mim". Em produção vêm de variáveis de ambiente
 # (sem valor padrão: se faltar alguma, a aplicação não sobe).
