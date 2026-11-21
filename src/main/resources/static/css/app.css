@@ -1,0 +1,66 @@
+/* Caderninho — estilo mobile-first: fonte grande, botões grandes, alto contraste. */
+:root {
+    --cor-principal: #8b1e1e;
+    --cor-texto: #1a1a1a;
+    --cor-fundo: #ffffff;
+    --cor-suave: #f3efe9;
+    --cor-erro: #b00020;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 18px; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--cor-texto);
+    background: var(--cor-fundo);
+    line-height: 1.4;
+}
+
+.topo {
+    background: var(--cor-principal);
+    color: #fff;
+    padding: 0.75rem 1rem;
+}
+.topo h1 { margin: 0; font-size: 1.4rem; }
+
+.conteudo {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+.formulario { display: flex; flex-direction: column; gap: 0.5rem; }
+.formulario label { font-weight: 600; margin-top: 0.5rem; }
+.formulario input, .formulario select, .formulario textarea {
+    font-size: 1.1rem;
+    min-height: 48px;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid #555;
+    border-radius: 8px;
+    width: 100%;
+}
+.formulario .marcar { display: flex; align-items: center; gap: 0.5rem; font-weight: normal; }
+.formulario .marcar input { width: 1.5rem; min-height: 1.5rem; }
+
+.botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0.5rem 1.25rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    border: 2px solid var(--cor-principal);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--cor-principal);
+    text-decoration: none;
+    cursor: pointer;
+}
+.botao.principal { background: var(--cor-principal); color: #fff; margin-top: 1rem; }
+
+.aviso { padding: 0.75rem; border-radius: 8px; background: var(--cor-suave); }
+.aviso.erro { background: #fde7ea; color: var(--cor-erro); font-weight: 600; }

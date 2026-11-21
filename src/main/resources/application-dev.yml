@@ -1,0 +1,13 @@
+# Perfil de desenvolvimento: banco H2 em arquivo (pasta ./dados) e usuários padrão.
+spring:
+  datasource:
+    url: jdbc:h2:file:./dados/caderninho;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+
+caderninho:
+  usuario: ${CADERNINHO_USUARIO:mae}
+  senha: ${CADERNINHO_SENHA:mae123}
+  admin-usuario: ${CADERNINHO_ADMIN_USUARIO:admin}
+  admin-senha: ${CADERNINHO_ADMIN_SENHA:admin123}
+  remember-key: ${CADERNINHO_REMEMBER_KEY:chave-de-desenvolvimento-nao-usar-em-producao}

@@ -1,0 +1,1 @@
+-- Esquema inicial do Caderninho. As tabelas são criadas na etapa 2.

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Entrar', ~{::main})}">
+<body>
+<main class="conteudo">
+    <p class="aviso erro" th:if="${param.error}">Usuário ou senha incorretos.</p>
+    <p class="aviso" th:if="${param.saiu}">Você saiu.</p>
+    <form method="post" th:action="@{/login}" class="formulario">
+        <label for="username">Usuário</label>
+        <input id="username" name="username" autocomplete="username" autocapitalize="none" required autofocus>
+
+        <label for="password">Senha</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+        <label class="marcar">
+            <input type="checkbox" name="remember-me" checked> Continuar conectado
+        </label>
+
+        <button type="submit" class="botao principal">Entrar</button>
+    </form>
+</main>
+</body>
+</html>

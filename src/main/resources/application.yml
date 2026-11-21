@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: caderninho
+  profiles:
+    default: dev
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+# Usuários e chave do "lembrar de mim". Em produção vêm de variáveis de ambiente
+# (sem valor padrão: se faltar alguma, a aplicação não sobe).
+caderninho:
+  usuario: ${CADERNINHO_USUARIO}
+  senha: ${CADERNINHO_SENHA}
+  admin-usuario: ${CADERNINHO_ADMIN_USUARIO}
+  admin-senha: ${CADERNINHO_ADMIN_SENHA}
+  remember-key: ${CADERNINHO_REMEMBER_KEY}

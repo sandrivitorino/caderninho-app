@@ -1,0 +1,10 @@
+# Perfil de produção: PostgreSQL configurado por variáveis de ambiente.
+spring:
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+
+server:
+  # Respeita os cabeçalhos X-Forwarded-* do proxy HTTPS da hospedagem.
+  forward-headers-strategy: framework
