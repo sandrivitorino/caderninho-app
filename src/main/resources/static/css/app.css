@@ -227,3 +227,7 @@ h2 { font-size: 1.2rem; margin: 1.5rem 0 0.5rem; }
 .hist-dados span { color: #555; }
 .historico form { margin-top: 0.4rem; }
 .item-info .sem-whatsapp { grid-column: 1 / -1; font-size: 0.85rem; color: #555; }
+
+/* ---------- Itens do caderno (cadastro do cliente) ---------- */
+.linha-caderno { display: grid; gap: 0.4rem; padding: 0.5rem 0; border-bottom: 1px dashed #ccc; }
+.linha-caderno label { display: flex; flex-direction: column; gap: 0.2rem; margin: 0; }

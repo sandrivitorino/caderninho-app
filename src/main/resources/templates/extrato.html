@@ -28,7 +28,7 @@
     <ul class="lista">
         <li class="movimento" th:each="l : ${linhas}">
             <div class="mov-info">
-                <span class="data" th:text="${@fmt.data(l.data())}">20/11/2026</span>
+                <span class="data" th:text="${l.doCaderno()} ? 'anterior' : ${@fmt.data(l.data())}">20/11/2026</span>
                 <span class="titulo" th:text="${l.descricao()}">Compra</span>
             </div>
             <span class="valor" th:classappend="${l.compra()} ? 'deve' : 'pago'"

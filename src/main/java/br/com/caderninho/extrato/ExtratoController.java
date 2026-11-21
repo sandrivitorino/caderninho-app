@@ -33,7 +33,12 @@ public class ExtratoController {
     }
 
     /** Uma linha do extrato. */
-    public record Linha(LocalDate data, String descricao, boolean compra, java.math.BigDecimal valor) {
+    public record Linha(LocalDate data, String descricao, boolean compra, boolean doCaderno, java.math.BigDecimal valor) {
+
+        /** A dívida do caderno é a mais antiga: fica no fim da lista (mais recente primeiro). */
+        LocalDate dataParaOrdem() {
+            return doCaderno ? LocalDate.MIN : data;
+        }
     }
 
     @GetMapping("/e/{token}")
@@ -44,10 +49,10 @@ public class ExtratoController {
 
         List<Linha> linhas = new ArrayList<>();
         lancamentos.vendasDoCliente(cliente.getId()).forEach(v -> linhas.add(new Linha(v.getDataCompra(),
-                v.getDescricao() == null ? "Compra" : v.getDescricao(), true, v.getValor())));
+                v.titulo("Compra"), true, v.isDoCaderno(), v.getValor())));
         lancamentos.pagamentosDoCliente(cliente.getId()).forEach(p -> linhas.add(new Linha(p.getData(),
-                "Pagamento (" + p.getForma().getRotulo() + ")", false, p.getValor())));
-        linhas.sort(Comparator.comparing(Linha::data).reversed());
+                "Pagamento (" + p.getForma().getRotulo() + ")", false, false, p.getValor())));
+        linhas.sort(Comparator.comparing(Linha::dataParaOrdem).reversed());
 
         model.addAttribute("primeiroNome", cliente.getNome().split("\\s+")[0]);
         model.addAttribute("resumo", saldos.resumo(cliente.getId()));

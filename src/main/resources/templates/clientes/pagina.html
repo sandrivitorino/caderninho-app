@@ -46,7 +46,7 @@
     <ul class="lista">
         <li class="movimento" th:each="m : ${movimentos}">
             <div class="mov-info">
-                <span class="data" th:text="${@fmt.data(m.data())}">20/11/2026</span>
+                <span class="data" th:text="${m.doCaderno()} ? 'do caderno de papel' : ${@fmt.data(m.data())}">20/11/2026</span>
                 <span class="titulo" th:text="${m.titulo()}">Venda fiado</span>
                 <span class="detalhe" th:if="${m.venda()}" th:text="|cobrar em ${@fmt.diaMes(m.dataCobranca())}|">cobrar em 27/11</span>
                 <span class="detalhe" th:unless="${m.venda()}" th:text="${m.forma()}">Pix</span>

@@ -22,13 +22,23 @@
 
         <fieldset class="grupo" th:if="${clienteId} == null">
             <legend>Já deve do caderno?</legend>
-            <label for="saldoAnterior">Valor que já deve (R$)</label>
-            <input id="saldoAnterior" name="saldoAnterior" th:value="${saldoAnterior}" inputmode="decimal"
-                   autocomplete="off" placeholder="0,00">
-            <label for="saldoAnteriorCobranca">Combinado para pagar em</label>
-            <input id="saldoAnteriorCobranca" name="saldoAnteriorCobranca" type="date"
-                   th:value="${saldoAnteriorCobranca}">
+            <p class="dica">Preencha o total ou, se quiser, um item por linha.</p>
+            <div class="linha-caderno" th:each="linha : ${linhasCaderno}">
+                <label>Valor (R$)
+                    <input name="cadernoValor" th:value="${linha.valor()}" inputmode="decimal" autocomplete="off"
+                           placeholder="0,00">
+                </label>
+                <label>Combinado pra
+                    <input name="cadernoCobranca" type="date" th:value="${linha.cobranca()}">
+                </label>
+                <label>O que é (opcional)
+                    <input name="cadernoDescricao" th:value="${linha.descricao()}" maxlength="200"
+                           placeholder="ex.: alcatra 2kg">
+                </label>
+            </div>
+            <button type="button" id="adicionar-item" class="botao" hidden>+ adicionar item</button>
         </fieldset>
+        <script th:if="${clienteId} == null" th:src="@{/js/itens-caderno.js}" defer></script>
 
         <button type="submit" class="botao principal">Salvar</button>
     </form>

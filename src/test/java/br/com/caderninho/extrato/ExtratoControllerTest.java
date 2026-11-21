@@ -84,6 +84,15 @@ class ExtratoControllerTest {
     }
 
     @Test
+    void mostraDoCaderno() throws Exception {
+        lancamentos.registrarDividaCaderno(maria.getId(), new BigDecimal("40.00"), LocalDate.of(2026, 11, 5),
+                "carnes de outubro", UUID.randomUUID().toString());
+
+        mvc.perform(get("/e/" + maria.getTokenExtrato()))
+                .andExpect(content().string(containsString("Do caderno: carnes de outubro")));
+    }
+
+    @Test
     void tokenInvalido404() throws Exception {
         mvc.perform(get("/e/naoexiste")).andExpect(status().isNotFound());
     }

@@ -9,18 +9,18 @@ import br.com.caderninho.lancamento.VendaFiado;
 import br.com.caderninho.saldo.ResumoCliente;
 import br.com.caderninho.saldo.SaldoService;
 import java.math.BigDecimal;
-import java.time.Clock;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.UUID;
-import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.format.annotation.DateTimeFormat.ISO;
 import org.springframework.stereotype.Controller;
+import org.springframework.util.MultiValueMap;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,18 +34,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/clientes")
 public class ClienteController {
 
-    private static final String SALDO_ANTERIOR = "Saldo anterior";
-
     private final ClienteService clientes;
     private final SaldoService saldos;
     private final LancamentoService lancamentos;
-    private final Clock relogio;
 
-    public ClienteController(ClienteService clientes, SaldoService saldos, LancamentoService lancamentos, Clock relogio) {
+    public ClienteController(ClienteService clientes, SaldoService saldos, LancamentoService lancamentos) {
         this.clientes = clientes;
         this.saldos = saldos;
         this.lancamentos = lancamentos;
-        this.relogio = relogio;
     }
 
     /** Uma linha da lista: o link muda quando ela está escolhendo o cliente de uma venda ou pagamento. */
@@ -53,8 +49,13 @@ public class ClienteController {
     }
 
     /** Uma linha do histórico do cliente (venda ou pagamento), como no caderno. */
-    public record Movimento(boolean venda, LocalDate data, String titulo, LocalDate dataCobranca, String forma,
-                            BigDecimal valor, String editarUrl, Instant criadoEm) {
+    public record Movimento(boolean venda, boolean doCaderno, LocalDate data, String titulo, LocalDate dataCobranca,
+                            String forma, BigDecimal valor, String editarUrl, Instant criadoEm) {
+
+        /** Para ordenar: a dívida do caderno é a mais antiga de todas. */
+        LocalDate dataParaOrdem() {
+            return doCaderno ? LocalDate.MIN : data;
+        }
     }
 
     // ---------- Lista ----------
@@ -88,40 +89,95 @@ public class ClienteController {
 
     // ---------- Novo cliente ----------
 
+    /** Uma linha de "Já deve do caderno?" como foi digitada (texto, para voltar ao formulário se der erro). */
+    public record LinhaCaderno(String valor, String cobranca, String descricao) {
+
+        static LinhaCaderno vazia() {
+            return new LinhaCaderno("", "", "");
+        }
+
+        boolean semValor() {
+            return valor == null || valor.isBlank();
+        }
+    }
+
+    /** Linha já validada, pronta para gravar. */
+    private record ItemCaderno(BigDecimal valor, LocalDate cobranca, String descricao) {
+    }
+
     @GetMapping("/novo")
     public String novo(Model model) {
-        prepararFormulario(model, null, "", "", "", "", null, UUID.randomUUID().toString(), null);
+        prepararFormulario(model, null, "", "", "", List.of(LinhaCaderno.vazia()), UUID.randomUUID().toString(), null);
         return "clientes/form";
     }
 
+    /**
+     * Cria o cliente e, se ela preencheu, as dívidas que ele já tinha no caderno (quantas linhas quiser).
+     * As linhas chegam como listas paralelas: cadernoValor[i], cadernoCobranca[i], cadernoDescricao[i].
+     * (Lemos pelo MultiValueMap porque um @RequestParam List com um valor só, como "120,50",
+     * seria quebrado na vírgula pelo Spring.)
+     */
     @PostMapping
     public String criar(@RequestParam(defaultValue = "") String nome,
                         @RequestParam(required = false) String telefone,
                         @RequestParam(required = false) String observacao,
-                        @RequestParam(required = false) String saldoAnterior,
-                        @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate saldoAnteriorCobranca,
                         @RequestParam String chaveEnvio,
+                        @RequestParam MultiValueMap<String, String> formulario,
                         Model model) {
+        List<LinhaCaderno> linhas = linhasCaderno(formulario);
         try {
-            // Valida tudo antes de gravar qualquer coisa.
-            BigDecimal valorAnterior = null;
-            if (saldoAnterior != null && !saldoAnterior.isBlank()) {
-                valorAnterior = ValorParser.parse(saldoAnterior);
-                if (saldoAnteriorCobranca == null) {
-                    throw new IllegalArgumentException("Informe quando vai pagar o saldo anterior");
-                }
-            }
+            List<ItemCaderno> itens = validar(linhas); // valida tudo antes de gravar qualquer coisa
             Cliente cliente = clientes.criar(nome, telefone, observacao);
-            if (valorAnterior != null) {
-                lancamentos.registrarVenda(cliente.getId(), valorAnterior, LocalDate.now(relogio),
-                        saldoAnteriorCobranca, SALDO_ANTERIOR, chaveEnvio);
+            for (int i = 0; i < itens.size(); i++) {
+                ItemCaderno item = itens.get(i);
+                lancamentos.registrarDividaCaderno(cliente.getId(), item.valor(), item.cobranca(), item.descricao(),
+                        chaveDoItem(chaveEnvio, i));
             }
             return "redirect:/clientes/" + cliente.getId();
         } catch (IllegalArgumentException erro) {
-            prepararFormulario(model, null, nome, telefone, observacao, saldoAnterior, saldoAnteriorCobranca,
-                    chaveEnvio, erro.getMessage());
+            prepararFormulario(model, null, nome, telefone, observacao, linhas, chaveEnvio, erro.getMessage());
             return "clientes/form";
         }
+    }
+
+    private static List<LinhaCaderno> linhasCaderno(MultiValueMap<String, String> formulario) {
+        List<String> valores = formulario.getOrDefault("cadernoValor", List.of());
+        List<String> cobrancas = formulario.getOrDefault("cadernoCobranca", List.of());
+        List<String> descricoes = formulario.getOrDefault("cadernoDescricao", List.of());
+        List<LinhaCaderno> linhas = new ArrayList<>();
+        for (int i = 0; i < valores.size(); i++) {
+            linhas.add(new LinhaCaderno(valores.get(i),
+                    i < cobrancas.size() ? cobrancas.get(i) : "",
+                    i < descricoes.size() ? descricoes.get(i) : ""));
+        }
+        return linhas.isEmpty() ? List.of(LinhaCaderno.vazia()) : linhas;
+    }
+
+    /** Linha sem valor é ignorada; linha com valor precisa de data. */
+    private static List<ItemCaderno> validar(List<LinhaCaderno> linhas) {
+        List<ItemCaderno> itens = new ArrayList<>();
+        for (LinhaCaderno linha : linhas) {
+            if (linha.semValor()) {
+                continue;
+            }
+            BigDecimal valor = ValorParser.parse(linha.valor());
+            if (linha.cobranca() == null || linha.cobranca().isBlank()) {
+                throw new IllegalArgumentException("Informe quando vai pagar o que já deve");
+            }
+            LocalDate cobranca;
+            try {
+                cobranca = LocalDate.parse(linha.cobranca());
+            } catch (DateTimeParseException e) {
+                throw new IllegalArgumentException("Data inválida no que já deve");
+            }
+            itens.add(new ItemCaderno(valor, cobranca, linha.descricao()));
+        }
+        return itens;
+    }
+
+    /** Cada item ganha sua própria chave, derivada da chave do formulário (toque duplo não duplica). */
+    private static String chaveDoItem(String chaveEnvio, int indice) {
+        return UUID.nameUUIDFromBytes((chaveEnvio + ":" + indice).getBytes(StandardCharsets.UTF_8)).toString();
     }
 
     // ---------- Página do cliente ----------
@@ -140,16 +196,16 @@ public class ClienteController {
     private List<Movimento> movimentos(Long clienteId) {
         List<Movimento> lista = new ArrayList<>();
         for (VendaFiado v : lancamentos.vendasDoCliente(clienteId)) {
-            String titulo = v.getDescricao() == null ? "Venda fiado" : v.getDescricao();
-            lista.add(new Movimento(true, v.getDataCompra(), titulo, v.getDataCobranca(), null, v.getValor(),
+            String titulo = v.titulo("Venda fiado");
+            lista.add(new Movimento(true, v.isDoCaderno(), v.getDataCompra(), titulo, v.getDataCobranca(), null, v.getValor(),
                     "/vendas/" + v.getId() + "/editar", v.getCriadoEm()));
         }
         for (Pagamento p : lancamentos.pagamentosDoCliente(clienteId)) {
-            lista.add(new Movimento(false, p.getData(), "Pagamento", null, p.getForma().getRotulo(), p.getValor(),
+            lista.add(new Movimento(false, false, p.getData(), "Pagamento", null, p.getForma().getRotulo(), p.getValor(),
                     "/pagamentos/" + p.getId() + "/editar", p.getCriadoEm()));
         }
         // Mais recente primeiro; no mesmo dia, o último lançado primeiro.
-        lista.sort(Comparator.comparing(Movimento::data)
+        lista.sort(Comparator.comparing(Movimento::dataParaOrdem)
                 .thenComparing(Movimento::criadoEm, Comparator.nullsFirst(Comparator.naturalOrder()))
                 .reversed());
         return lista;
@@ -160,7 +216,7 @@ public class ClienteController {
     @GetMapping("/{id}/editar")
     public String editarFormulario(@PathVariable Long id, Model model) {
         Cliente c = clienteAtivo(id);
-        prepararFormulario(model, id, c.getNome(), c.getTelefone(), c.getObservacao(), null, null, null, null);
+        prepararFormulario(model, id, c.getNome(), c.getTelefone(), c.getObservacao(), List.of(), null, null);
         return "clientes/form";
     }
 
@@ -174,7 +230,7 @@ public class ClienteController {
             clientes.editar(id, nome, telefone, observacao);
             return "redirect:/clientes/" + id;
         } catch (IllegalArgumentException erro) {
-            prepararFormulario(model, id, nome, telefone, observacao, null, null, null, erro.getMessage());
+            prepararFormulario(model, id, nome, telefone, observacao, List.of(), null, erro.getMessage());
             return "clientes/form";
         }
     }
@@ -203,14 +259,12 @@ public class ClienteController {
     }
 
     private static void prepararFormulario(Model model, Long id, String nome, String telefone, String observacao,
-                                           String saldoAnterior, LocalDate saldoAnteriorCobranca, String chaveEnvio,
-                                           String erro) {
+                                           List<LinhaCaderno> linhasCaderno, String chaveEnvio, String erro) {
         model.addAttribute("clienteId", id);
         model.addAttribute("nome", nome);
         model.addAttribute("telefone", telefone);
         model.addAttribute("observacao", observacao);
-        model.addAttribute("saldoAnterior", saldoAnterior);
-        model.addAttribute("saldoAnteriorCobranca", saldoAnteriorCobranca);
+        model.addAttribute("linhasCaderno", linhasCaderno);
         model.addAttribute("chaveEnvio", chaveEnvio);
         model.addAttribute("erro", erro);
     }

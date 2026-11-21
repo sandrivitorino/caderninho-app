@@ -37,44 +37,84 @@ class ClienteControllerTest {
     @Autowired MockMvc mvc;
     @Autowired ClienteService clientes;
     @Autowired LancamentoService lancamentos;
+    @Autowired br.com.caderninho.saldo.SaldoService saldos;
+
+    /** POST de novo cliente com as linhas "Já deve do caderno?" (valor, data, descrição). */
+    private org.springframework.test.web.servlet.ResultActions criarCom(String nome, String chave, String[]... linhas)
+            throws Exception {
+        var req = post("/clientes").with(csrf()).param("nome", nome).param("chaveEnvio", chave);
+        for (String[] l : linhas) {
+            req.param("cadernoValor", l[0]).param("cadernoCobranca", l[1]).param("cadernoDescricao", l[2]);
+        }
+        return mvc.perform(req);
+    }
+
+    private Long idDe(String busca) {
+        return clientes.buscar(busca).get(0).getId();
+    }
 
     @Test
     void novoClienteComSaldoAnterior() throws Exception {
-        mvc.perform(post("/clientes").with(csrf())
-                        .param("nome", "Joana Prado")
-                        .param("telefone", "(11) 98765-4321")
-                        .param("saldoAnterior", "120")
-                        .param("saldoAnteriorCobranca", "2026-11-30")
-                        .param("chaveEnvio", UUID.randomUUID().toString()))
+        criarCom("Joana Prado", UUID.randomUUID().toString(), new String[] {"120,50", "2026-11-30", ""})
                 .andExpect(status().is3xxRedirection());
 
-        List<Cliente> achados = clientes.buscar("joana");
-        assertThat(achados).hasSize(1);
-        Long id = achados.get(0).getId();
-
-        mvc.perform(get("/clientes/" + id))
+        // Um único valor com vírgula não pode ser quebrado em "120" e "50".
+        mvc.perform(get("/clientes/" + idDe("joana")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Joana Prado")))
-                .andExpect(content().string(containsString("Saldo anterior")))
-                .andExpect(content().string(containsString("R$ 120,00")));
+                .andExpect(content().string(containsString("Do caderno")))
+                .andExpect(content().string(containsString("R$ 120,50")));
     }
 
     @Test
-    void novoClienteRedirecionaParaPaginaDele() throws Exception {
-        mvc.perform(post("/clientes").with(csrf()).param("nome", "Pedro").param("chaveEnvio", UUID.randomUUID().toString()))
-                .andExpect(redirectedUrl("/clientes/" + clientes.buscar("pedro").get(0).getId()));
+    void novoClienteComVariosItensDoCaderno() throws Exception {
+        criarCom("Joana", UUID.randomUUID().toString(),
+                new String[] {"60", "2026-11-10", "alcatra 2kg"},
+                new String[] {"90", "2026-11-15", "picanha"},
+                new String[] {"25,50", "2026-11-20", ""})
+                .andExpect(status().is3xxRedirection());
+
+        Long id = idDe("joana");
+        assertThat(saldos.resumo(id).saldo()).isEqualTo(new BigDecimal("175.50"));
+        mvc.perform(get("/clientes/" + id))
+                .andExpect(content().string(containsString("Do caderno: alcatra 2kg")))
+                .andExpect(content().string(containsString("Do caderno: picanha")));
     }
 
     @Test
-    void saldoAnteriorSemDataMostraErro() throws Exception {
-        mvc.perform(post("/clientes").with(csrf())
-                        .param("nome", "Joana")
-                        .param("saldoAnterior", "120")
-                        .param("chaveEnvio", UUID.randomUUID().toString()))
+    void linhasEmBrancoIgnoradas() throws Exception {
+        criarCom("Joana", UUID.randomUUID().toString(),
+                new String[] {"", "", ""}, new String[] {"", "", "só descrição"})
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(saldos.resumo(idDe("joana")).saldo()).isEqualTo(new BigDecimal("0.00"));
+    }
+
+    @Test
+    void itemSemDataMostraErro() throws Exception {
+        criarCom("Joana", UUID.randomUUID().toString(), new String[] {"60", "", "alcatra"})
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Informe quando vai pagar o saldo anterior")));
+                .andExpect(content().string(containsString("Informe quando vai pagar o que já deve")))
+                .andExpect(content().string(containsString("value=\"alcatra\"")));
 
         assertThat(clientes.buscar("joana")).isEmpty();
+    }
+
+    @Test
+    void itensDoCadernoTemChavesDistintas() throws Exception {
+        criarCom("Joana", UUID.randomUUID().toString(),
+                new String[] {"60", "2026-11-10", "a"}, new String[] {"60", "2026-11-10", "a"})
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(lancamentos.vendasDoCliente(idDe("joana"))).hasSize(2);
+    }
+
+    @Test
+    void formularioTemBotaoAdicionarItem() throws Exception {
+        mvc.perform(get("/clientes/novo"))
+                .andExpect(content().string(containsString("+ adicionar item")))
+                .andExpect(content().string(containsString("/js/itens-caderno.js")))
+                .andExpect(content().string(containsString("name=\"cadernoValor\"")));
     }
 
     @Test

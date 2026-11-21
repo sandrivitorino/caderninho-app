@@ -77,6 +77,14 @@ public class VendaFiado {
         return doCaderno;
     }
 
+    /** Nome para mostrar: "Do caderno: picanha", "Do caderno", a descrição ou, sem descrição, {@code padrao}. */
+    public String titulo(String padrao) {
+        if (doCaderno) {
+            return descricao == null ? "Do caderno" : "Do caderno: " + descricao;
+        }
+        return descricao == null ? padrao : descricao;
+    }
+
     public boolean isExcluida() {
         return excluidoEm != null;
     }
