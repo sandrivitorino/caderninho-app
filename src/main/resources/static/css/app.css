@@ -219,3 +219,10 @@ h2 { font-size: 1.2rem; margin: 1.5rem 0 0.5rem; }
     background: var(--cor-suave);
 }
 .extrato-link form { margin: 0; }
+
+/* ---------- Admin ---------- */
+.historico { padding: 0.6rem 0; }
+.historico p { margin: 0.15rem 0; }
+.hist-dados { font-size: 0.85rem; overflow-wrap: anywhere; }
+.hist-dados span { color: #555; }
+.historico form { margin-top: 0.4rem; }

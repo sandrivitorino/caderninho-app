@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Histórico', ~{::main})}">
+<body>
+<main class="conteudo">
+    <p class="aviso" th:if="${aviso}" th:text="${aviso}">Restaurado</p>
+    <p class="dica">Últimas 200 alterações, mais recentes primeiro.</p>
+    <p class="vazio" th:if="${linhas.isEmpty()}">Nenhuma alteração ainda.</p>
+
+    <ul class="lista">
+        <li class="historico" th:each="h : ${linhas}">
+            <p class="hist-cabecalho">
+                <strong th:text="${h.acao}">EXCLUIU</strong>
+                <span th:text="|${h.entidade} #${h.entidadeId}|">VendaFiado #1</span>
+            </p>
+            <p class="dica" th:text="|${#temporals.format(h.quando.atZone(@relogio.zone), 'dd/MM/yyyy HH:mm')} · ${h.usuario}|">
+                20/11/2026 10:00 · mae
+            </p>
+            <p class="hist-dados" th:if="${h.antes}"><span>antes:</span> <code th:text="${h.antes}">{}</code></p>
+            <p class="hist-dados" th:if="${h.depois}"><span>depois:</span> <code th:text="${h.depois}">{}</code></p>
+            <form method="post" th:if="${h.acao == 'EXCLUIU'}"
+                  th:action="@{/admin/restaurar/{entidade}/{id}(entidade=${h.entidade}, id=${h.entidadeId})}">
+                <button type="submit" class="botao">Restaurar</button>
+            </form>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

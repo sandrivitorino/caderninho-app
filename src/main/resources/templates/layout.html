@@ -30,6 +30,7 @@
         <a th:href="@{/}">Hoje</a>
         <a th:href="@{/clientes}">Clientes</a>
         <a th:href="@{/configuracoes}">Ajustes</a>
+        <a th:href="@{/admin/historico}" sec:authorize="hasRole('ADMIN')">Admin</a>
     </nav>
 </body>
 </html>
