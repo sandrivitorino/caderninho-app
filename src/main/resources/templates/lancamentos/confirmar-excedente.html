@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Confirmar pagamento', ~{::main})}">
+<body>
+<main class="conteudo">
+    <p class="aviso"
+       th:text="|O cliente deve só ${@fmt.dinheiro(saldoAtual)}. Registrar ${@fmt.dinheiro(valor)} mesmo assim?|">
+        O cliente deve só R$ 50,00. Registrar R$ 70,00 mesmo assim?
+    </p>
+    <p class="secundario">A diferença fica como crédito do cliente e é descontada na próxima compra.</p>
+
+    <form method="post" th:action="@{/pagamentos}" class="formulario">
+        <input type="hidden" name="clienteId" th:value="${cliente.id}">
+        <input type="hidden" name="valor" th:value="${@fmt.numero(valor)}">
+        <input type="hidden" name="data" th:if="${data}" th:value="${data}">
+        <input type="hidden" name="forma" th:value="${forma}">
+        <input type="hidden" name="chaveEnvio" th:value="${chaveEnvio}">
+        <input type="hidden" name="confirmouExcedente" value="true">
+        <button type="submit" class="botao principal">Registrar mesmo assim</button>
+    </form>
+    <a class="botao largo" th:href="@{/pagamentos/novo(clienteId=${cliente.id})}">Voltar e corrigir</a>
+</main>
+</body>
+</html>

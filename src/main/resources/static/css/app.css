@@ -137,3 +137,70 @@ h2 { font-size: 1.2rem; margin: 1.5rem 0 0.5rem; }
     font-weight: 700;
     text-decoration: none;
 }
+
+/* ---------- Clientes e lançamentos ---------- */
+.busca { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
+.busca input {
+    flex: 1;
+    min-width: 0;
+    font-size: 1.1rem;
+    min-height: 48px;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid #555;
+    border-radius: 8px;
+}
+.botao.largo { display: flex; width: 100%; margin-top: 1rem; }
+
+.item-cliente {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 48px;
+    align-items: center;
+    padding: 0.5rem 0;
+    color: inherit;
+    text-decoration: none;
+}
+.item-cliente .nome { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.valor.deve { color: var(--cor-erro); font-weight: 700; }
+.valor.pago { color: #1d5c1d; font-weight: 700; }
+
+.cliente-escolhido { margin-top: 0; }
+.atraso { color: var(--cor-erro); font-weight: 700; margin: 0.25rem 0 0; }
+
+.botoes-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 1rem; }
+.botoes-grade form { margin: 0; display: flex; }
+.botoes-grade .botao { width: 100%; margin-top: 0; }
+
+.movimento { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0; }
+.mov-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mov-info .data, .mov-info .detalhe { font-size: 0.9rem; color: #444; }
+.mov-info .titulo { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.movimento .editar { min-height: 48px; display: flex; align-items: center; padding: 0 0.25rem; color: var(--cor-principal); }
+
+.grupo { border: 2px solid #ddd; border-radius: 10px; padding: 0.75rem; margin: 0.75rem 0 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.grupo legend { font-weight: 700; padding: 0 0.25rem; }
+.atalhos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.atalhos .botao { flex-direction: column; padding: 0.4rem; font-size: 1rem; }
+.atalhos small { font-weight: 400; }
+
+.opcoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.opcao {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 48px;
+    border: 2px solid #555;
+    border-radius: 10px;
+    margin: 0 !important;
+}
+.opcao input { width: 1.2rem !important; min-height: 1.2rem !important; }
+
+.mais summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; color: #333; }
+
+.excluir { margin-top: 2rem; }
+.botao.perigo { border-color: var(--cor-erro); color: var(--cor-erro); width: 100%; }
+
+/* Fica fora da tela, mas existe para o Enter do teclado (ver lancamentos/venda.html). */
+.padrao-oculto { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

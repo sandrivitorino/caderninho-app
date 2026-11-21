@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina(${pagamentoId} == null ? 'Pagamento' : 'Editar pagamento', ~{::main})}">
+<body>
+<main class="conteudo">
+    <p class="cliente-escolhido">
+        Cliente: <strong th:text="${cliente.nome}">Maria</strong>
+        <a th:if="${pagamentoId} == null" th:href="@{/clientes(para='pagamento')}">trocar</a>
+    </p>
+    <p class="secundario" th:if="${saldo.signum() > 0}" th:text="|Deve ${@fmt.dinheiro(saldo)}|">Deve R$ 85,50</p>
+    <p class="aviso erro" th:if="${erro}" th:text="${erro}">Erro</p>
+
+    <form method="post" class="formulario"
+          th:action="${pagamentoId} == null ? @{/pagamentos} : @{/pagamentos/{id}(id=${pagamentoId})}">
+        <input type="hidden" name="clienteId" th:if="${pagamentoId} == null" th:value="${cliente.id}">
+        <input type="hidden" name="chaveEnvio" th:if="${chaveEnvio}" th:value="${chaveEnvio}">
+
+        <label for="valor">Valor pago (R$)</label>
+        <input id="valor" name="valor" th:value="${valor}" inputmode="decimal" autocomplete="off" placeholder="0,00">
+
+        <fieldset class="grupo">
+            <legend>Como pagou?</legend>
+            <div class="opcoes">
+                <label class="opcao" th:each="f : ${formas}">
+                    <input type="radio" name="forma" th:value="${f}" th:checked="${f == forma}">
+                    <span th:text="${f.rotulo}">Dinheiro</span>
+                </label>
+            </div>
+        </fieldset>
+
+        <details class="mais">
+            <summary th:text="|Data do pagamento: ${@fmt.data(data)}|">Data do pagamento: 20/11/2026</summary>
+            <input type="date" name="data" th:value="${data}" aria-label="Data do pagamento">
+        </details>
+
+        <button type="submit" class="botao principal">Salvar</button>
+    </form>
+
+    <form method="post" th:if="${pagamentoId}" th:action="@{/pagamentos/{id}/excluir(id=${pagamentoId})}" class="excluir">
+        <button type="submit" class="botao perigo" onclick="return confirm('Excluir este lançamento?')">Excluir pagamento</button>
+    </form>
+</main>
+</body>
+</html>

@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.function.Supplier;
@@ -161,6 +162,16 @@ public class LancamentoService {
 
     public Pagamento obterPagamento(Long id) {
         return pagamentos.findById(id).orElseThrow(() -> new NoSuchElementException("Pagamento não encontrado: " + id));
+    }
+
+    // ---------- Consultas ----------
+
+    public List<VendaFiado> vendasDoCliente(Long clienteId) {
+        return vendas.findByClienteIdAndExcluidoEmIsNull(clienteId);
+    }
+
+    public List<Pagamento> pagamentosDoCliente(Long clienteId) {
+        return pagamentos.findByClienteIdAndExcluidoEmIsNull(clienteId);
     }
 
     // ---------- Apoio ----------

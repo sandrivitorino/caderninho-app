@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina(${cliente.nome}, ~{::main})}">
+<body>
+<main class="conteudo">
+    <p class="aviso" th:if="${aviso}" th:text="${aviso}">Aviso</p>
+
+    <section class="cartao">
+        <p class="secundario" th:if="${cliente.telefone}" th:text="${cliente.telefone}">(11) 98765-4321</p>
+        <p class="secundario" th:if="${cliente.observacao}" th:text="${cliente.observacao}">observação</p>
+        <p class="rotulo" th:text="${resumo.saldo().signum() < 0} ? 'Crédito do cliente' : 'Deve'">Deve</p>
+        <p class="valor-grande" th:text="${@fmt.dinheiro(resumo.saldo().abs())}">R$ 0,00</p>
+        <p class="atraso" th:if="${resumo.valorVencido().signum() > 0}"
+           th:text="|Vencido: ${@fmt.dinheiro(resumo.valorVencido())}|">Vencido: R$ 0,00</p>
+        <p class="secundario" th:if="${cliente.cobradoEm}"
+           th:text="|Cobrado em ${@fmt.diaMes(cliente.cobradoEm)}|">Cobrado em 19/11</p>
+    </section>
+
+    <div class="botoes-grade">
+        <a class="botao principal" th:href="@{/vendas/nova(clienteId=${cliente.id})}">+ Venda fiado</a>
+        <a class="botao" th:href="@{/pagamentos/novo(clienteId=${cliente.id})}">+ Pagamento</a>
+        <form method="post" th:action="@{/clientes/{id}/cobrar(id=${cliente.id})}">
+            <button type="submit" class="botao" disabled>Cobrar</button>
+        </form>
+        <a class="botao" th:href="@{/clientes/{id}/editar(id=${cliente.id})}">Editar</a>
+    </div>
+
+    <h2>Histórico</h2>
+    <p class="vazio" th:if="${movimentos.isEmpty()}">Nada lançado ainda.</p>
+    <ul class="lista">
+        <li class="movimento" th:each="m : ${movimentos}">
+            <div class="mov-info">
+                <span class="data" th:text="${@fmt.data(m.data())}">20/11/2026</span>
+                <span class="titulo" th:text="${m.titulo()}">Venda fiado</span>
+                <span class="detalhe" th:if="${m.venda()}" th:text="|cobrar em ${@fmt.diaMes(m.dataCobranca())}|">cobrar em 27/11</span>
+                <span class="detalhe" th:unless="${m.venda()}" th:text="${m.forma()}">Pix</span>
+            </div>
+            <span class="valor" th:classappend="${m.venda()} ? 'deve' : 'pago'"
+                  th:text="${m.venda()} ? ${@fmt.dinheiro(m.valor())} : |− ${@fmt.dinheiro(m.valor())}|">R$ 0,00</span>
+            <a class="editar" th:href="@{${m.editarUrl()}}">Editar</a>
+        </li>
+    </ul>
+</main>
+</body>
+</html>
