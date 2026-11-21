@@ -89,7 +89,8 @@ class ExtratoControllerTest {
                 "carnes de outubro", UUID.randomUUID().toString());
 
         mvc.perform(get("/e/" + maria.getTokenExtrato()))
-                .andExpect(content().string(containsString("Do caderno: carnes de outubro")));
+                .andExpect(content().string(containsString("carnes de outubro")))
+                .andExpect(content().string(not(containsString("Do caderno"))));
     }
 
     @Test

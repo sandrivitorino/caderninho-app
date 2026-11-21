@@ -85,8 +85,8 @@ class MensagemCobrancaTest {
                 "320.00", "60.00", "130.00", "64.90", "30.00");
 
         assertThat(texto.split("\n")).containsExactly(
-                "• Do caderno (venceu 10/11): R$ 320,00",
-                "• Do caderno: alcatra 2kg (venceu 12/11): R$ 60,00",
+                "• Compra anterior (venceu 10/11): R$ 320,00",
+                "• alcatra 2kg (venceu 12/11): R$ 60,00",
                 "• 05/11 picanha 1,5kg (vence hoje): R$ 130,00 (de R$ 180,00)",
                 "• 19/11 linguiça toscana 2kg (vence 05/12): R$ 64,90",
                 "• 20/11 Compra (vence 28/11): R$ 30,00");
@@ -103,7 +103,7 @@ class MensagemCobrancaTest {
                 "acougue@pix.com", null, lista);
 
         assertThat(texto).isEqualTo("Oi, Marcos! Tudo bem? Passando pra lembrar do valor de R$ 384,90 do açougue:\n"
-                + "• Do caderno (venceu 10/11): R$ 320,00\n"
+                + "• Compra anterior (venceu 10/11): R$ 320,00\n"
                 + "• 19/11 linguiça toscana 2kg (vence 05/12): R$ 64,90\n"
                 + "Se preferir, pode pagar no Pix: acougue@pix.com. Obrigada! 😊");
     }

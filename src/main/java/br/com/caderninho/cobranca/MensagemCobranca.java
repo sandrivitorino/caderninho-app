@@ -56,7 +56,7 @@ public final class MensagemCobranca {
             if (!venda.isDoCaderno()) {
                 texto.append(DIA_MES.format(venda.getDataCompra())).append(' ');
             }
-            texto.append(venda.titulo("Compra"))
+            texto.append(venda.tituloParaCliente("Compra"))
                     .append(" (").append(situacao(item.dataCobranca(), hoje)).append("): ")
                     .append(Dinheiro.formatar(item.restante()));
             if (item.restante().compareTo(venda.getValor()) < 0) {

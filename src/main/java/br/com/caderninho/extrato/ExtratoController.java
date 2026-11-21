@@ -49,7 +49,7 @@ public class ExtratoController {
 
         List<Linha> linhas = new ArrayList<>();
         lancamentos.vendasDoCliente(cliente.getId()).forEach(v -> linhas.add(new Linha(v.getDataCompra(),
-                v.titulo("Compra"), true, v.isDoCaderno(), v.getValor())));
+                v.tituloParaCliente("Compra"), true, v.isDoCaderno(), v.getValor())));
         lancamentos.pagamentosDoCliente(cliente.getId()).forEach(p -> linhas.add(new Linha(p.getData(),
                 "Pagamento (" + p.getForma().getRotulo() + ")", false, false, p.getValor())));
         linhas.sort(Comparator.comparing(Linha::dataParaOrdem).reversed());

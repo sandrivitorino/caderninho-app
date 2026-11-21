@@ -77,7 +77,18 @@ public class VendaFiado {
         return doCaderno;
     }
 
-    /** Nome para mostrar: "Do caderno: picanha", "Do caderno", a descrição ou, sem descrição, {@code padrao}. */
+    /**
+     * Nome para o cliente ver (mensagem e extrato): só o que ele levou, sem "Do caderno".
+     * Sem descrição: "Compra anterior" (dívida do caderno) ou {@code padrao}.
+     */
+    public String tituloParaCliente(String padrao) {
+        if (descricao != null) {
+            return descricao;
+        }
+        return doCaderno ? "Compra anterior" : padrao;
+    }
+
+    /** Nome para mostrar a ela: "Do caderno: picanha", "Do caderno", a descrição ou, sem descrição, {@code padrao}. */
     public String titulo(String padrao) {
         if (doCaderno) {
             return descricao == null ? "Do caderno" : "Do caderno: " + descricao;
