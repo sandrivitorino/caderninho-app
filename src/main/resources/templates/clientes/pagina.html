@@ -29,6 +29,18 @@
         <a th:href="@{/clientes/{id}/editar(id=${cliente.id})}">Adicione o WhatsApp do cliente</a> para poder cobrar.
     </p>
 
+    <details class="mais extrato-link">
+        <summary>Link do extrato para o cliente</summary>
+        <p class="dica">Quem tiver este link vê as compras, os pagamentos e o saldo deste cliente (sem precisar de senha).</p>
+        <input id="link-extrato" class="campo-link" readonly th:value="${linkExtrato}" aria-label="Link do extrato">
+        <button type="button" class="botao largo"
+                onclick="navigator.clipboard.writeText(document.getElementById('link-extrato').value).then(function(){this.textContent='Link copiado ✔'}.bind(this))">Copiar link do extrato</button>
+        <form method="post" th:action="@{/clientes/{id}/novo-link-extrato(id=${cliente.id})}">
+            <button type="submit" class="botao largo"
+                    onclick="return confirm('O link antigo vai parar de funcionar. Gerar novo link?')">Gerar novo link</button>
+        </form>
+    </details>
+
     <h2>Histórico</h2>
     <p class="vazio" th:if="${movimentos.isEmpty()}">Nada lançado ainda.</p>
     <ul class="lista">

@@ -4,6 +4,7 @@ import br.com.caderninho.cliente.Cliente;
 import br.com.caderninho.cliente.ClienteService;
 import br.com.caderninho.configuracao.Configuracao;
 import br.com.caderninho.configuracao.ConfiguracaoService;
+import br.com.caderninho.extrato.LinkExtrato;
 import br.com.caderninho.saldo.ResumoCliente;
 import br.com.caderninho.saldo.SaldoService;
 import java.math.BigDecimal;
@@ -47,7 +48,7 @@ public class CobrancaController {
         BigDecimal valor = resumo.valorVencido().signum() > 0 ? resumo.valorVencido() : resumo.saldo();
         Configuracao config = configuracoes.obter();
         String texto = MensagemCobranca.montar(config.getModeloMensagem(), cliente.getNome(), valor,
-                resumo.vencimentoMaisAntigo(), config.getChavePix(), null);
+                resumo.vencimentoMaisAntigo(), config.getChavePix(), LinkExtrato.absoluto(cliente.getTokenExtrato()));
 
         clientes.marcarCobrado(id);
 

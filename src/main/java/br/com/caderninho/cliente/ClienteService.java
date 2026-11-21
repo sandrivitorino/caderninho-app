@@ -1,6 +1,7 @@
 package br.com.caderninho.cliente;
 
 import br.com.caderninho.comum.Texto;
+import br.com.caderninho.extrato.TokenExtrato;
 import br.com.caderninho.historico.HistoricoService;
 import java.time.Clock;
 import java.util.Comparator;
@@ -54,6 +55,13 @@ public class ClienteService {
         Cliente cliente = obter(id);
         cliente.setExcluidoEm(null);
         historico.registrar(ENTIDADE, id, HistoricoService.RESTAUROU, null, cliente.retrato());
+    }
+
+    /** Troca o código do link de extrato: o link antigo para de funcionar. */
+    public Cliente novoLinkExtrato(Long id) {
+        Cliente cliente = obter(id);
+        cliente.setTokenExtrato(TokenExtrato.novo());
+        return cliente;
     }
 
     /** Guarda quando ela tocou em "Cobrar", para não cobrar a mesma pessoa duas vezes no dia. */

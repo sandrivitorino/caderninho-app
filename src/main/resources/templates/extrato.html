@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- Página pública: não usa o layout do sistema, para não mostrar abas nem links internos. -->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Extrato · Açougue</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="publico">
+<header class="topo">
+    <h1>Extrato do açougue</h1>
+</header>
+<main class="conteudo">
+    <p th:text="|Olá, ${primeiroNome}! Este é o seu extrato.|">Olá, Maria! Este é o seu extrato.</p>
+
+    <section class="cartao">
+        <p class="rotulo" th:text="${resumo.saldo().signum() < 0} ? 'Seu crédito' : 'Total em aberto'">Total em aberto</p>
+        <p class="valor-grande" th:text="${@fmt.dinheiro(resumo.saldo().abs())}">R$ 0,00</p>
+        <p class="atraso" th:if="${resumo.valorVencido().signum() > 0}"
+           th:text="|Vencido: ${@fmt.dinheiro(resumo.valorVencido())}|">Vencido: R$ 0,00</p>
+    </section>
+
+    <h2>Lançamentos</h2>
+    <p class="vazio" th:if="${linhas.isEmpty()}">Nenhum lançamento.</p>
+    <ul class="lista">
+        <li class="movimento" th:each="l : ${linhas}">
+            <div class="mov-info">
+                <span class="data" th:text="${@fmt.data(l.data())}">20/11/2026</span>
+                <span class="titulo" th:text="${l.descricao()}">Compra</span>
+            </div>
+            <span class="valor" th:classappend="${l.compra()} ? 'deve' : 'pago'"
+                  th:text="${l.compra()} ? ${@fmt.dinheiro(l.valor())} : |− ${@fmt.dinheiro(l.valor())}|">R$ 0,00</span>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

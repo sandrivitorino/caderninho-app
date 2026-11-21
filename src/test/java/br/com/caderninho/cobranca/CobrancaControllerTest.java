@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import br.com.caderninho.RelogioFixo;
 import br.com.caderninho.cliente.Cliente;
 import br.com.caderninho.cliente.ClienteService;
+import br.com.caderninho.configuracao.ConfiguracaoService;
 import br.com.caderninho.lancamento.LancamentoService;
 import java.math.BigDecimal;
 import java.net.URLDecoder;
@@ -41,6 +42,7 @@ class CobrancaControllerTest {
     @Autowired MockMvc mvc;
     @Autowired ClienteService clientes;
     @Autowired LancamentoService lancamentos;
+    @Autowired ConfiguracaoService configuracoes;
 
     private void venda(Cliente c, String valor, LocalDate cobranca) {
         lancamentos.registrarVenda(c.getId(), new BigDecimal(valor), LocalDate.of(2026, 11, 1), cobranca, null,
@@ -64,6 +66,20 @@ class CobrancaControllerTest {
         assertThat(texto).startsWith("Oi, Maria! Tudo bem? Passando pra lembrar do valor de R$ 100,00 do açougue, "
                 + "combinado pra 18/11.");
         assertThat(clientes.obter(maria.getId()).getCobradoEm()).isEqualTo(RelogioFixo.AGORA);
+    }
+
+    @Test
+    void mensagemLevaLinkDoExtrato() throws Exception {
+        configuracoes.salvar(null, "Oi {nome}, veja: {link_extrato}", 8);
+        Cliente maria = clientes.criar("Maria", "11987654321", null);
+        venda(maria, "30.00", LocalDate.of(2026, 11, 18));
+
+        MvcResult resultado = mvc.perform(post("/clientes/" + maria.getId() + "/cobrar").with(csrf()))
+                .andExpect(status().isFound()).andReturn();
+
+        String location = resultado.getResponse().getHeader("Location");
+        String texto = URLDecoder.decode(location.substring(location.indexOf("text=") + 5), StandardCharsets.UTF_8);
+        assertThat(texto).isEqualTo("Oi Maria, veja: http://localhost/e/" + maria.getTokenExtrato());
     }
 
     @Test

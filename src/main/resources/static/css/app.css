@@ -209,3 +209,13 @@ h2 { font-size: 1.2rem; margin: 1.5rem 0 0.5rem; }
 .dica { font-size: 0.95rem; color: #444; }
 .dica code { background: var(--cor-suave); padding: 0 0.2rem; border-radius: 4px; }
 .formulario textarea { min-height: 8rem; font-family: inherit; }
+.campo-link {
+    width: 100%;
+    font-size: 0.9rem;
+    min-height: 48px;
+    padding: 0.5rem;
+    border: 2px solid #999;
+    border-radius: 8px;
+    background: var(--cor-suave);
+}
+.extrato-link form { margin: 0; }

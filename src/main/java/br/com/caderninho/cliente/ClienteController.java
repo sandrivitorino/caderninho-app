@@ -2,6 +2,7 @@ package br.com.caderninho.cliente;
 
 import br.com.caderninho.cobranca.TelefoneWhatsApp;
 import br.com.caderninho.comum.ValorParser;
+import br.com.caderninho.extrato.LinkExtrato;
 import br.com.caderninho.lancamento.LancamentoService;
 import br.com.caderninho.lancamento.Pagamento;
 import br.com.caderninho.lancamento.VendaFiado;
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /** Telas de clientes: lista com busca, cadastro, página do cliente, edição e exclusão. */
 @Controller
@@ -130,6 +132,7 @@ public class ClienteController {
         model.addAttribute("cliente", cliente);
         model.addAttribute("resumo", saldos.resumo(id));
         model.addAttribute("temWhatsApp", TelefoneWhatsApp.normalizar(cliente.getTelefone()).isPresent());
+        model.addAttribute("linkExtrato", LinkExtrato.absoluto(cliente.getTokenExtrato()));
         model.addAttribute("movimentos", movimentos(id));
         return "clientes/pagina";
     }
@@ -174,6 +177,13 @@ public class ClienteController {
             prepararFormulario(model, id, nome, telefone, observacao, null, null, null, erro.getMessage());
             return "clientes/form";
         }
+    }
+
+    @PostMapping("/{id}/novo-link-extrato")
+    public String novoLinkExtrato(@PathVariable Long id, RedirectAttributes redirect) {
+        clientes.novoLinkExtrato(id);
+        redirect.addFlashAttribute("aviso", "Novo link criado. O link antigo não funciona mais.");
+        return "redirect:/clientes/" + id;
     }
 
     @PostMapping("/{id}/excluir")
