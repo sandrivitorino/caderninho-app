@@ -3,3 +3,10 @@ spring:
     url: jdbc:h2:mem:caderninho-test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
     username: sa
     password:
+
+caderninho:
+  # Nos testes o agendador só roda quando o teste chama executar().
+  agendamento:
+    ativo: false
+  vapid:
+    public-key: chave-publica-de-teste

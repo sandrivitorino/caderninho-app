@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{layout :: pagina('Ajustes', ~{::main})}">
 <body>
 <main class="conteudo">
@@ -34,6 +34,11 @@
     <p class="dica">Ative em cada celular que deve receber os avisos de vencimento.</p>
     <button type="button" id="ativar-notificacoes" class="botao largo">Ativar notificações neste celular</button>
     <p id="status-notificacoes" class="dica" role="status"></p>
+    <script th:src="@{/js/push.js}" defer></script>
+
+    <form method="post" th:action="@{/admin/testar-notificacao}" sec:authorize="hasRole('ADMIN')">
+        <button type="submit" class="botao largo">Enviar notificação de teste</button>
+    </form>
 
     <form method="post" th:action="@{/logout}" class="excluir">
         <button type="submit" class="botao largo">Sair</button>

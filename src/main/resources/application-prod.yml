@@ -5,6 +5,13 @@ spring:
     username: ${DATABASE_USERNAME}
     password: ${DATABASE_PASSWORD}
 
+caderninho:
+  # Em produção as chaves de push são obrigatórias.
+  vapid:
+    public-key: ${VAPID_PUBLIC_KEY}
+    private-key: ${VAPID_PRIVATE_KEY}
+    subject: ${VAPID_SUBJECT}
+
 server:
   # Respeita os cabeçalhos X-Forwarded-* do proxy HTTPS da hospedagem.
   forward-headers-strategy: framework

@@ -20,3 +20,9 @@ caderninho:
   admin-usuario: ${CADERNINHO_ADMIN_USUARIO}
   admin-senha: ${CADERNINHO_ADMIN_SENHA}
   remember-key: ${CADERNINHO_REMEMBER_KEY}
+  # Chaves das notificações push (gerar com ferramentas/GerarChavesVapid).
+  # Sem elas o app funciona, mas não manda notificações.
+  vapid:
+    public-key: ${VAPID_PUBLIC_KEY:}
+    private-key: ${VAPID_PRIVATE_KEY:}
+    subject: ${VAPID_SUBJECT:mailto:admin@localhost}
