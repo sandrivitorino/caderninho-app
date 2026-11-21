@@ -33,6 +33,7 @@ class LancamentoServiceTest {
     @Autowired SaldoService saldos;
     @Autowired VendaFiadoRepository vendas;
     @Autowired HistoricoRepository historico;
+    @Autowired java.time.Clock relogio;
 
     Cliente maria;
 
@@ -65,6 +66,20 @@ class LancamentoServiceTest {
 
         assertThat(vendas.findByClienteIdAndExcluidoEmIsNull(maria.getId())).hasSize(1);
         assertThat(segunda.getId()).isEqualTo(primeira.getId());
+    }
+
+    @Test
+    void registrarDividaCaderno() {
+        String chave = chave();
+        VendaFiado divida = lancamentos.registrarDividaCaderno(maria.getId(), reais("320"), COBRANCA, " carnes de outubro ", chave);
+        lancamentos.registrarDividaCaderno(maria.getId(), reais("320"), COBRANCA, " carnes de outubro ", chave);
+
+        assertThat(divida.isDoCaderno()).isTrue();
+        assertThat(divida.getDataCompra()).isEqualTo(LocalDate.now(relogio));
+        assertThat(divida.getDescricao()).isEqualTo("carnes de outubro");
+        assertThat(divida.getDataCobranca()).isEqualTo(COBRANCA);
+        assertThat(vendas.findByClienteIdAndExcluidoEmIsNull(maria.getId())).hasSize(1);
+        assertThat(saldo()).isEqualTo(reais("320.00"));
     }
 
     @Test

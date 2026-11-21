@@ -26,8 +26,11 @@ public final class CalculadoraSaldo {
         BigDecimal totalVendas = somar(vendas.stream().map(VendaFiado::getValor).toList());
         BigDecimal totalPago = somar(pagamentos.stream().map(Pagamento::getValor).toList());
 
+        // A dívida do caderno vem primeiro (é a mais antiga de todas), depois por data da compra.
         List<VendaFiado> maisAntigasPrimeiro = vendas.stream()
-                .sorted(Comparator.comparing(VendaFiado::getDataCompra).thenComparing(VendaFiado::getId))
+                .sorted(Comparator.comparing((VendaFiado v) -> !v.isDoCaderno())
+                        .thenComparing(VendaFiado::getDataCompra)
+                        .thenComparing(VendaFiado::getId))
                 .toList();
 
         // Vai "gastando" o total pago, venda por venda, da mais antiga para a mais nova.

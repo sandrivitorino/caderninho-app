@@ -69,6 +69,28 @@ public class LancamentoService {
         });
     }
 
+    /**
+     * Registra uma dívida que o cliente já tinha no caderno de papel (na migração).
+     * Ela é quitada antes das compras lançadas no sistema.
+     */
+    public VendaFiado registrarDividaCaderno(Long clienteId, BigDecimal valor, LocalDate dataCobranca,
+                                             String descricao, String chaveEnvio) {
+        BigDecimal valorOk = valorPositivo(valor);
+        if (dataCobranca == null) {
+            throw new IllegalArgumentException("Informe quando vai pagar o que já deve");
+        }
+        exigirChave(chaveEnvio);
+
+        return semDuplicar(() -> vendas.findByChaveEnvio(chaveEnvio).orElse(null), () -> {
+            clientes.obter(clienteId);
+            VendaFiado divida = new VendaFiado(clienteId, valorOk, opcional(descricao), hoje(), dataCobranca, chaveEnvio);
+            divida.marcarDoCaderno();
+            vendas.saveAndFlush(divida);
+            historico.registrar(VENDA, divida.getId(), HistoricoService.CRIOU, null, divida.retrato());
+            return divida;
+        });
+    }
+
     public VendaFiado editarVenda(Long id, BigDecimal valor, LocalDate dataCompra, LocalDate dataCobranca,
                                   String descricao) {
         BigDecimal valorOk = valorPositivo(valor);

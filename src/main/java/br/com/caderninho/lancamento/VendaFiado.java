@@ -30,6 +30,9 @@ public class VendaFiado {
     /** Código único de cada envio do formulário: impede venda duplicada por toque duplo. */
     private String chaveEnvio;
 
+    /** Dívida que veio do caderno de papel: conta como a mais antiga do cliente. */
+    private boolean doCaderno;
+
     private Instant criadoEm;
     private Instant excluidoEm;
 
@@ -61,7 +64,17 @@ public class VendaFiado {
         dados.put("descricao", descricao);
         dados.put("dataCompra", dataCompra);
         dados.put("dataCobranca", dataCobranca);
+        dados.put("doCaderno", doCaderno);
         return dados;
+    }
+
+    /** Marca como dívida trazida do caderno de papel. */
+    public void marcarDoCaderno() {
+        this.doCaderno = true;
+    }
+
+    public boolean isDoCaderno() {
+        return doCaderno;
     }
 
     public boolean isExcluida() {

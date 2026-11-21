@@ -107,6 +107,20 @@ class CalculadoraSaldoTest {
     }
 
     @Test
+    void dividaDoCadernoQuitadaPrimeiro() {
+        VendaFiado doCaderno = venda(2, "320.00", nov(21), nov(10));
+        doCaderno.marcarDoCaderno();
+
+        ResumoCliente r = CalculadoraSaldo.calcular(
+                List.of(venda(1, "60.00", nov(15), nov(20)), doCaderno), List.of(pagamento("60.00")), HOJE);
+
+        // Mesmo com data de compra mais nova (dia do cadastro), a dívida do caderno é a mais antiga.
+        assertThat(r.emAberto()).containsExactly(
+                new VendaEmAberto(2L, reais("260.00"), nov(10)),
+                new VendaEmAberto(1L, reais("60.00"), nov(20)));
+    }
+
+    @Test
     void semNadaTudoZero() {
         ResumoCliente r = CalculadoraSaldo.calcular(List.of(), List.of(), HOJE);
 
