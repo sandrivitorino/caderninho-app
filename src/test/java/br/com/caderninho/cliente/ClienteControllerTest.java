@@ -110,6 +110,28 @@ class ClienteControllerTest {
     }
 
     @Test
+    void formularioUsaMascaras() throws Exception {
+        Cliente joana = clientes.criar("Joana", null, null);
+
+        mvc.perform(get("/clientes/novo"))
+                .andExpect(content().string(containsString("data-mascara=\"telefone\"")))
+                .andExpect(content().string(containsString("data-mascara=\"dinheiro\"")))
+                .andExpect(content().string(containsString("/js/mascaras.js")));
+        mvc.perform(get("/vendas/nova").param("clienteId", joana.getId().toString()))
+                .andExpect(content().string(containsString("data-mascara=\"dinheiro\"")));
+        mvc.perform(get("/pagamentos/novo").param("clienteId", joana.getId().toString()))
+                .andExpect(content().string(containsString("data-mascara=\"dinheiro\"")));
+    }
+
+    @Test
+    void telefoneInvalidoMostraErro() throws Exception {
+        mvc.perform(post("/clientes").with(csrf()).param("nome", "Joana").param("telefone", "(11) 3456-7890")
+                        .param("chaveEnvio", UUID.randomUUID().toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("WhatsApp inválido: use (DDD) 9XXXX-XXXX")));
+    }
+
+    @Test
     void formularioTemBotaoAdicionarItem() throws Exception {
         mvc.perform(get("/clientes/novo"))
                 .andExpect(content().string(containsString("+ adicionar item")))

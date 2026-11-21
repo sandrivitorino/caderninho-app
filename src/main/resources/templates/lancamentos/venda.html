@@ -19,7 +19,7 @@
         <input type="hidden" name="chaveEnvio" th:if="${chaveEnvio}" th:value="${chaveEnvio}">
 
         <label for="valor">Valor (R$)</label>
-        <input id="valor" name="valor" th:value="${valor}" inputmode="decimal" autocomplete="off"
+        <input id="valor" name="valor" data-mascara="dinheiro" th:value="${valor}" inputmode="decimal" autocomplete="off"
                placeholder="0,00" autofocus>
 
         <label for="descricao">O que levou (opcional)</label>
