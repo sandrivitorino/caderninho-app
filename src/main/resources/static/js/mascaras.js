@@ -1,4 +1,4 @@
-// Máscaras dos formulários: WhatsApp "(73) 98123-5678" e valores em R$ "1.200,00".
+// Máscaras dos formulários: WhatsApp "(73) 98123-5678" e valores em R$ (estilo app de banco: 2734 -> 27,34).
 // Só ajudam a digitar; quem garante a regra é o servidor (TelefoneWhatsApp e ValorParser).
 // Uso: <input data-mascara="telefone"> ou <input data-mascara="dinheiro">.
 (function () {
@@ -40,35 +40,40 @@
   }
 
   /**
-   * Enquanto digita: "1200" -> "1.200", "1200,5" -> "1.200,5".
-   * pontoViraVirgula: ela acabou de digitar "." (teclado sem vírgula) e quis dizer centavos.
+   * Valor como em app de banco: só números, e os dois últimos são os centavos.
+   * "2734" -> "27,34", "120000" -> "1.200,00". No máximo 11 números (R$ 999.999.999,99).
    */
-  function dinheiroDigitando(texto, pontoViraVirgula) {
-    let t = String(texto == null ? '' : texto);
-    if (pontoViraVirgula && !t.includes(',')) {
-      const i = t.lastIndexOf('.');
-      if (i >= 0) t = t.slice(0, i) + ',' + t.slice(i + 1);
+  function dinheiro(texto) {
+    const d = digitos(texto).replace(/^0+/, '').slice(0, 11);
+    if (d === '') return '';
+    const completo = d.padStart(3, '0'); // "2" -> "002" = 0,02
+    const inteiro = completo.slice(0, -2).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return inteiro + ',' + completo.slice(-2);
+  }
+
+  /**
+   * Valor colado de outro lugar, escrito em reais: "85" -> "85,00", "85,5" -> "85,50", "85.50" -> "85,50".
+   * (Diferente de digitar, aqui "85" quer dizer oitenta e cinco reais.)
+   */
+  function dinheiroColado(texto) {
+    const t = String(texto == null ? '' : texto).replace(/[^\d.,]/g, '');
+    let inteiro;
+    let centavos = '00';
+    const virgula = t.lastIndexOf(',');
+    if (virgula >= 0) {
+      inteiro = t.slice(0, virgula);
+      centavos = t.slice(virgula + 1);
+    } else if (/\.\d{1,2}$/.test(t)) {
+      const ponto = t.lastIndexOf('.');
+      inteiro = t.slice(0, ponto);
+      centavos = t.slice(ponto + 1);
+    } else {
+      inteiro = t;
     }
-    t = t.replace(/[^\d,]/g, '');
-    const virgula = t.indexOf(',');
-    let inteiro = virgula >= 0 ? t.slice(0, virgula) : t;
-    const centavos = virgula >= 0 ? t.slice(virgula + 1).replace(/,/g, '').slice(0, 2) : null;
-    inteiro = inteiro.replace(/^0+(?=\d)/, '');
-    if (inteiro === '' && centavos !== null) inteiro = '0';
-    inteiro = inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    return centavos === null ? inteiro : inteiro + ',' + centavos;
+    return dinheiro(digitos(inteiro) + (digitos(centavos) + '00').slice(0, 2));
   }
 
-  /** Ao sair do campo: completa os centavos ("1.200" -> "1.200,00"). */
-  function dinheiroFinal(texto) {
-    const t = dinheiroDigitando(texto, false);
-    if (t === '') return '';
-    const virgula = t.indexOf(',');
-    if (virgula < 0) return t + ',00';
-    return t + '0'.repeat(2 - (t.length - virgula - 1));
-  }
-
-  const Mascaras = { telefone, telefoneFinal, dinheiroDigitando, dinheiroFinal };
+  const Mascaras = { telefone, telefoneFinal, dinheiro, dinheiroColado };
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = Mascaras; // nos testes (Node)
@@ -82,18 +87,13 @@
     if (tipo === 'telefone') {
       campo.value = telefone(campo.value);
     } else if (tipo === 'dinheiro') {
-      const colouComPonto = evento.inputType === 'insertFromPaste'
-        && !campo.value.includes(',') && /\.\d{1,2}$/.test(campo.value);
-      campo.value = dinheiroDigitando(campo.value, evento.data === '.' || colouComPonto);
+      campo.value = evento.inputType === 'insertFromPaste' ? dinheiroColado(campo.value) : dinheiro(campo.value);
     }
   });
   document.addEventListener('focusout', (evento) => {
     const campo = evento.target;
-    const tipo = campo.dataset && campo.dataset.mascara;
-    if (tipo === 'telefone') {
+    if (campo.dataset && campo.dataset.mascara === 'telefone') {
       campo.value = telefoneFinal(campo.value);
-    } else if (tipo === 'dinheiro') {
-      campo.value = dinheiroFinal(campo.value);
     }
   });
   window.Mascaras = Mascaras;

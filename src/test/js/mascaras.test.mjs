@@ -32,34 +32,49 @@ test('telefone antigo ganha o 9 ao sair do campo', () => {
   assert.equal(M.telefoneFinal('1134567890'), '(11) 3456-7890'); // fixo: o servidor recusa
 });
 
-test('dinheiro ganha pontos de milhar', () => {
-  assert.equal(M.dinheiroDigitando('1200'), '1.200');
-  assert.equal(M.dinheiroDigitando('1200000'), '1.200.000');
-  assert.equal(M.dinheiroDigitando('85'), '85');
+// Valor no estilo de app de banco: ela digita só números e os dois últimos são os centavos.
+test('dinheiro: os dois últimos números são os centavos', () => {
+  assert.equal(M.dinheiro('2734'), '27,34');
+  assert.equal(M.dinheiro('5000'), '50,00');
+  assert.equal(M.dinheiro('120000'), '1.200,00');
+  assert.equal(M.dinheiro('12345678'), '123.456,78');
 });
 
-test('dinheiro: vírgula de centavos com no máximo 2 casas', () => {
-  assert.equal(M.dinheiroDigitando('1200,5'), '1.200,5');
-  assert.equal(M.dinheiroDigitando('1.200,567'), '1.200,56');
-  assert.equal(M.dinheiroDigitando(',5'), '0,5');
+test('dinheiro: começo da digitação', () => {
+  assert.equal(M.dinheiro('2'), '0,02');
+  assert.equal(M.dinheiro('27'), '0,27');
+  assert.equal(M.dinheiro('273'), '2,73');
+  assert.equal(M.dinheiro(''), '');
+  assert.equal(M.dinheiro('0'), '');
 });
 
-test('dinheiro: ponto digitado no teclado vira vírgula', () => {
-  assert.equal(M.dinheiroDigitando('85.', true), '85,');
+test('dinheiro: continuar digitando num valor já formatado', () => {
+  assert.equal(M.dinheiro('27,345'), '273,45');
+  assert.equal(M.dinheiro('1.200,000'), '12.000,00');
 });
 
-test('dinheiro: apagar um dígito não transforma o ponto de milhar em vírgula', () => {
-  assert.equal(M.dinheiroDigitando('1.20'), '120');
+test('dinheiro: apagar o último número', () => {
+  assert.equal(M.dinheiro('27,3'), '2,73');
 });
 
-test('dinheiro ignora letras, R$ e zeros à esquerda', () => {
-  assert.equal(M.dinheiroDigitando('R$ 85'), '85');
-  assert.equal(M.dinheiroDigitando('0085'), '85');
+test('dinheiro: valor que veio do servidor não muda', () => {
+  assert.equal(M.dinheiro('205,50'), '205,50');
+  assert.equal(M.dinheiro('1.200,00'), '1.200,00');
 });
 
-test('dinheiro completa os centavos ao sair do campo', () => {
-  assert.equal(M.dinheiroFinal('1.200'), '1.200,00');
-  assert.equal(M.dinheiroFinal('1.200,5'), '1.200,50');
-  assert.equal(M.dinheiroFinal('85,'), '85,00');
-  assert.equal(M.dinheiroFinal(''), '');
+test('dinheiro ignora letras, R$, ponto e vírgula digitados', () => {
+  assert.equal(M.dinheiro('R$ 85,00'), '85,00');
+  assert.equal(M.dinheiro('0,05'), '0,05');
+});
+
+test('dinheiro: no máximo 11 números (R$ 999.999.999,99)', () => {
+  assert.equal(M.dinheiro('123456789012345'), '123.456.789,01');
+});
+
+test('dinheiro colado: entende "85", "85,5" e "85.50" como reais', () => {
+  assert.equal(M.dinheiroColado('85'), '85,00');
+  assert.equal(M.dinheiroColado('85,5'), '85,50');
+  assert.equal(M.dinheiroColado('85.50'), '85,50');
+  assert.equal(M.dinheiroColado('R$ 1.230,00'), '1.230,00');
+  assert.equal(M.dinheiroColado('1.230'), '1.230,00');
 });
