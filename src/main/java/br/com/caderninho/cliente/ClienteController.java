@@ -1,5 +1,6 @@
 package br.com.caderninho.cliente;
 
+import br.com.caderninho.cobranca.TelefoneWhatsApp;
 import br.com.caderninho.comum.ValorParser;
 import br.com.caderninho.lancamento.LancamentoService;
 import br.com.caderninho.lancamento.Pagamento;
@@ -128,6 +129,7 @@ public class ClienteController {
         Cliente cliente = clienteAtivo(id);
         model.addAttribute("cliente", cliente);
         model.addAttribute("resumo", saldos.resumo(id));
+        model.addAttribute("temWhatsApp", TelefoneWhatsApp.normalizar(cliente.getTelefone()).isPresent());
         model.addAttribute("movimentos", movimentos(id));
         return "clientes/pagina";
     }

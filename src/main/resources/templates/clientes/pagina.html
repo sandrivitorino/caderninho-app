@@ -20,10 +20,14 @@
         <a class="botao principal" th:href="@{/vendas/nova(clienteId=${cliente.id})}">+ Venda fiado</a>
         <a class="botao" th:href="@{/pagamentos/novo(clienteId=${cliente.id})}">+ Pagamento</a>
         <form method="post" th:action="@{/clientes/{id}/cobrar(id=${cliente.id})}">
-            <button type="submit" class="botao" disabled>Cobrar</button>
+            <button type="submit" class="botao" th:if="${temWhatsApp and resumo.saldo().signum() > 0}">Cobrar</button>
+            <button type="button" class="botao" disabled th:unless="${temWhatsApp and resumo.saldo().signum() > 0}">Cobrar</button>
         </form>
         <a class="botao" th:href="@{/clientes/{id}/editar(id=${cliente.id})}">Editar</a>
     </div>
+    <p class="dica" th:unless="${temWhatsApp}">
+        <a th:href="@{/clientes/{id}/editar(id=${cliente.id})}">Adicione o WhatsApp do cliente</a> para poder cobrar.
+    </p>
 
     <h2>Histórico</h2>
     <p class="vazio" th:if="${movimentos.isEmpty()}">Nada lançado ainda.</p>

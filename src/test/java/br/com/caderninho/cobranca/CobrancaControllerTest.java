@@ -1,0 +1,115 @@
+package br.com.caderninho.cobranca;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import br.com.caderninho.RelogioFixo;
+import br.com.caderninho.cliente.Cliente;
+import br.com.caderninho.cliente.ClienteService;
+import br.com.caderninho.lancamento.LancamentoService;
+import java.math.BigDecimal;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.annotation.Transactional;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles({"dev", "test"})
+@Import(RelogioFixo.class) // hoje = 20/11/2026
+@Transactional
+@WithMockUser("mae")
+class CobrancaControllerTest {
+
+    @Autowired MockMvc mvc;
+    @Autowired ClienteService clientes;
+    @Autowired LancamentoService lancamentos;
+
+    private void venda(Cliente c, String valor, LocalDate cobranca) {
+        lancamentos.registrarVenda(c.getId(), new BigDecimal(valor), LocalDate.of(2026, 11, 1), cobranca, null,
+                UUID.randomUUID().toString());
+    }
+
+    @Test
+    void cobrarRedirecionaEMarca() throws Exception {
+        Cliente maria = clientes.criar("Maria Aparecida", "(11) 98765-4321", null);
+        venda(maria, "100.00", LocalDate.of(2026, 11, 18));
+        venda(maria, "50.00", LocalDate.of(2026, 11, 30));
+
+        MvcResult resultado = mvc.perform(post("/clientes/" + maria.getId() + "/cobrar").with(csrf()))
+                .andExpect(status().isFound())
+                .andReturn();
+
+        String location = resultado.getResponse().getHeader("Location");
+        assertThat(location).startsWith("https://wa.me/5511987654321?text=");
+        String texto = URLDecoder.decode(location.substring(location.indexOf("text=") + 5), StandardCharsets.UTF_8);
+        // Cobra só o vencido (100), não o saldo todo (150), com a data mais antiga.
+        assertThat(texto).startsWith("Oi, Maria! Tudo bem? Passando pra lembrar do valor de R$ 100,00 do açougue, "
+                + "combinado pra 18/11.");
+        assertThat(clientes.obter(maria.getId()).getCobradoEm()).isEqualTo(RelogioFixo.AGORA);
+    }
+
+    @Test
+    void semVencidoCobraOSaldo() throws Exception {
+        Cliente maria = clientes.criar("Maria", "11987654321", null);
+        venda(maria, "50.00", LocalDate.of(2026, 11, 30));
+
+        MvcResult resultado = mvc.perform(post("/clientes/" + maria.getId() + "/cobrar").with(csrf()))
+                .andExpect(status().isFound()).andReturn();
+
+        String location = resultado.getResponse().getHeader("Location");
+        String texto = URLDecoder.decode(location.substring(location.indexOf("text=") + 5), StandardCharsets.UTF_8);
+        assertThat(texto).contains("R$ 50,00").contains("combinado pra 30/11");
+    }
+
+    @Test
+    void semTelefoneAvisa() throws Exception {
+        Cliente jose = clientes.criar("José", null, null);
+        venda(jose, "30.00", LocalDate.of(2026, 11, 18));
+
+        mvc.perform(post("/clientes/" + jose.getId() + "/cobrar").with(csrf()))
+                .andExpect(redirectedUrl("/clientes/" + jose.getId()))
+                .andExpect(flash().attribute("aviso", "Adicione o WhatsApp do cliente"));
+
+        assertThat(clientes.obter(jose.getId()).getCobradoEm()).isNull();
+    }
+
+    @Test
+    void semDividaAvisa() throws Exception {
+        Cliente ana = clientes.criar("Ana", "11987654321", null);
+
+        mvc.perform(post("/clientes/" + ana.getId() + "/cobrar").with(csrf()))
+                .andExpect(redirectedUrl("/clientes/" + ana.getId()))
+                .andExpect(flash().attribute("aviso", "Este cliente não deve nada"));
+    }
+
+    @Test
+    void paginaDoClienteHabilitaCobrarSoComWhatsApp() throws Exception {
+        Cliente maria = clientes.criar("Maria", "11987654321", null);
+        venda(maria, "30.00", LocalDate.of(2026, 11, 18));
+        Cliente jose = clientes.criar("José", "123", null);
+        venda(jose, "30.00", LocalDate.of(2026, 11, 18));
+
+        mvc.perform(get("/clientes/" + maria.getId()))
+                .andExpect(content().string(containsString("<button type=\"submit\" class=\"botao\">Cobrar</button>")));
+        mvc.perform(get("/clientes/" + jose.getId()))
+                .andExpect(content().string(containsString("Adicione o WhatsApp do cliente")));
+    }
+}

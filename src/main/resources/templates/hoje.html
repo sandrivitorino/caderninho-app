@@ -26,7 +26,9 @@
                       th:text="|cobrado em ${@fmt.diaMes(linha.cobradoEm())}|">cobrado em 19/11</span>
             </a>
             <form method="post" th:action="@{/clientes/{id}/cobrar(id=${linha.clienteId()})}">
-                <button type="submit" class="botao" disabled>Cobrar</button>
+                <button type="submit" class="botao" th:if="${linha.podeCobrar()}">Cobrar</button>
+                <button type="button" class="botao" disabled th:unless="${linha.podeCobrar()}"
+                        title="Adicione o WhatsApp do cliente">Cobrar</button>
             </form>
         </li>
     </ul>

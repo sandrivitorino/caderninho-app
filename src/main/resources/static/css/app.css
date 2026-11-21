@@ -204,3 +204,8 @@ h2 { font-size: 1.2rem; margin: 1.5rem 0 0.5rem; }
 
 /* Fica fora da tela, mas existe para o Enter do teclado (ver lancamentos/venda.html). */
 .padrao-oculto { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* ---------- Ajustes e dicas ---------- */
+.dica { font-size: 0.95rem; color: #444; }
+.dica code { background: var(--cor-suave); padding: 0 0.2rem; border-radius: 4px; }
+.formulario textarea { min-height: 8rem; font-family: inherit; }

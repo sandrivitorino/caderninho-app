@@ -1,6 +1,7 @@
 package br.com.caderninho.painel;
 
 import br.com.caderninho.cliente.Cliente;
+import br.com.caderninho.cobranca.TelefoneWhatsApp;
 import br.com.caderninho.lancamento.Pagamento;
 import br.com.caderninho.lancamento.PagamentoRepository;
 import br.com.caderninho.saldo.ResumoCliente;
@@ -69,8 +70,7 @@ public class PainelService {
         return new Painel(dinheiroNaRua, recebidoNoMes, vencidos);
     }
 
-    // Provisório: a etapa 7 troca por uma validação de telefone de verdade.
     private static boolean podeCobrar(Cliente cliente) {
-        return cliente.getTelefone() != null;
+        return TelefoneWhatsApp.normalizar(cliente.getTelefone()).isPresent();
     }
 }

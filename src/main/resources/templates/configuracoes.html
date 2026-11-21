@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Ajustes', ~{::main})}">
+<body>
+<main class="conteudo">
+    <p class="aviso" th:if="${aviso}" th:text="${aviso}">Ajustes salvos</p>
+    <p class="aviso erro" th:if="${erro}" th:text="${erro}">Erro</p>
+
+    <form method="post" th:action="@{/configuracoes}" class="formulario">
+        <label for="chavePix">Chave Pix</label>
+        <input id="chavePix" name="chavePix" th:value="${chavePix}" maxlength="140" autocomplete="off"
+               placeholder="CPF, telefone, e-mail ou chave aleatória">
+
+        <label for="modeloMensagem">Mensagem de cobrança</label>
+        <textarea id="modeloMensagem" name="modeloMensagem" rows="6" th:text="${modeloMensagem}">modelo</textarea>
+        <p class="dica">
+            Palavras trocadas automaticamente:
+            <code>{nome}</code> primeiro nome do cliente ·
+            <code>{valor}</code> valor a pagar ·
+            <code>{data}</code> data combinada ·
+            <code>{pix}</code> sua chave Pix (sem chave, a frase do Pix some) ·
+            <code>{link_extrato}</code> link com o extrato do cliente
+        </p>
+
+        <label for="horaNotificacao">Hora do aviso diário</label>
+        <select id="horaNotificacao" name="horaNotificacao">
+            <option th:each="h : ${horas}" th:value="${h}" th:text="|${h}h|" th:selected="${h == horaNotificacao}">8h</option>
+        </select>
+
+        <button type="submit" class="botao principal">Salvar</button>
+    </form>
+
+    <h2>Notificações</h2>
+    <p class="dica">Ative em cada celular que deve receber os avisos de vencimento.</p>
+    <button type="button" id="ativar-notificacoes" class="botao largo">Ativar notificações neste celular</button>
+    <p id="status-notificacoes" class="dica" role="status"></p>
+
+    <form method="post" th:action="@{/logout}" class="excluir">
+        <button type="submit" class="botao largo">Sair</button>
+    </form>
+</main>
+</body>
+</html>

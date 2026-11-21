@@ -56,6 +56,11 @@ public class ClienteService {
         historico.registrar(ENTIDADE, id, HistoricoService.RESTAUROU, null, cliente.retrato());
     }
 
+    /** Guarda quando ela tocou em "Cobrar", para não cobrar a mesma pessoa duas vezes no dia. */
+    public void marcarCobrado(Long id) {
+        obter(id).setCobradoEm(relogio.instant());
+    }
+
     /** Busca por parte do nome, sem diferenciar acento nem maiúscula. Termo vazio lista todos. */
     @Transactional(readOnly = true)
     public List<Cliente> buscar(String termo) {
