@@ -226,3 +226,4 @@ h2 { font-size: 1.2rem; margin: 1.5rem 0 0.5rem; }
 .hist-dados { font-size: 0.85rem; overflow-wrap: anywhere; }
 .hist-dados span { color: #555; }
 .historico form { margin-top: 0.4rem; }
+.item-info .sem-whatsapp { grid-column: 1 / -1; font-size: 0.85rem; color: #555; }

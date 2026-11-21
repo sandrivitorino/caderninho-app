@@ -24,6 +24,7 @@
                         : (${linha.diasAtraso() == 1} ? 'há 1 dia' : |há ${linha.diasAtraso()} dias|)">há 2 dias</span>
                 <span class="etiqueta" th:if="${linha.cobradoEm() != null}"
                       th:text="|cobrado em ${@fmt.diaMes(linha.cobradoEm())}|">cobrado em 19/11</span>
+                <span class="sem-whatsapp" th:unless="${linha.podeCobrar()}">adicione o WhatsApp do cliente</span>
             </a>
             <form method="post" th:action="@{/clientes/{id}/cobrar(id=${linha.clienteId()})}">
                 <button type="submit" class="botao" th:if="${linha.podeCobrar()}">Cobrar</button>

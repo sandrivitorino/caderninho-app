@@ -50,6 +50,16 @@ class PainelControllerTest {
     }
 
     @Test
+    void semWhatsAppMostraDicaVisivel() throws Exception {
+        when(painel.montar()).thenReturn(new Painel(new BigDecimal("40.00"), new BigDecimal("0.00"), List.of(
+                new LinhaVencido(3L, "Carla", new BigDecimal("40.00"), 0, false, null))));
+
+        // No celular não existe "passar o mouse": a dica precisa estar escrita na tela.
+        mvc.perform(get("/"))
+                .andExpect(content().string(containsString(">adicione o WhatsApp do cliente<")));
+    }
+
+    @Test
     void semVencidosMostraMensagemTranquila() throws Exception {
         when(painel.montar()).thenReturn(new Painel(new BigDecimal("0.00"), new BigDecimal("0.00"), List.of()));
 
