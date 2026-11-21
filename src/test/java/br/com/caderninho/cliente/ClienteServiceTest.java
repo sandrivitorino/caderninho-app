@@ -56,7 +56,7 @@ class ClienteServiceTest {
 
         Cliente editada = servico.obter(maria.getId());
         assertThat(editada.getNome()).isEqualTo("Maria da Silva");
-        assertThat(editada.getTelefone()).isEqualTo("11987654321");
+        assertThat(editada.getTelefone()).isEqualTo("(11) 98765-4321");
         assertThat(servico.buscar("silva")).contains(editada);
         HistoricoAlteracao linha = historico.findAll().stream()
                 .filter(h -> h.getAcao().equals("EDITOU")).findFirst().orElseThrow();
@@ -76,6 +76,23 @@ class ClienteServiceTest {
     @Test
     void nomeEmBrancoFalha() {
         assertThatThrownBy(() -> servico.criar("   ", null, null)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void telefoneGravadoFormatado() {
+        assertThat(servico.criar("Ana", "73981235678", null).getTelefone()).isEqualTo("(73) 98123-5678");
+        assertThat(servico.criar("Bia", "+55 73 8123-5678", null).getTelefone()).isEqualTo("(73) 98123-5678");
+    }
+
+    @Test
+    void telefoneInvalidoFalha() {
+        assertThatThrownBy(() -> servico.criar("Ana", "1234", null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("WhatsApp inválido: use (DDD) 9XXXX-XXXX");
+
+        Cliente bia = servico.criar("Bia", null, null);
+        assertThatThrownBy(() -> servico.editar(bia.getId(), "Bia", "(11) 3456-7890", null))
+                .hasMessage("WhatsApp inválido: use (DDD) 9XXXX-XXXX");
     }
 
     @Test

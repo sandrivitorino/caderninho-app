@@ -121,7 +121,7 @@ class CobrancaControllerTest {
     void paginaDoClienteHabilitaCobrarSoComWhatsApp() throws Exception {
         Cliente maria = clientes.criar("Maria", "11987654321", null);
         venda(maria, "30.00", LocalDate.of(2026, 11, 18));
-        Cliente jose = clientes.criar("José", "123", null);
+        Cliente jose = clientes.criar("José", null, null);
         venda(jose, "30.00", LocalDate.of(2026, 11, 18));
 
         mvc.perform(get("/clientes/" + maria.getId()))

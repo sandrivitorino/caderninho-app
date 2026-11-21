@@ -1,5 +1,6 @@
 package br.com.caderninho.cliente;
 
+import br.com.caderninho.cobranca.TelefoneWhatsApp;
 import br.com.caderninho.comum.Texto;
 import br.com.caderninho.extrato.TokenExtrato;
 import br.com.caderninho.historico.HistoricoService;
@@ -29,16 +30,18 @@ public class ClienteService {
     }
 
     public Cliente criar(String nome, String telefone, String observacao) {
-        Cliente cliente = repositorio.save(new Cliente(nomeObrigatorio(nome), opcional(telefone), opcional(observacao)));
+        Cliente cliente = repositorio.save(new Cliente(nomeObrigatorio(nome), whatsApp(telefone), opcional(observacao)));
         historico.registrar(ENTIDADE, cliente.getId(), HistoricoService.CRIOU, null, cliente.retrato());
         return cliente;
     }
 
     public Cliente editar(Long id, String nome, String telefone, String observacao) {
+        String nomeOk = nomeObrigatorio(nome);
+        String telefoneOk = whatsApp(telefone);
         Cliente cliente = obter(id);
         Map<String, Object> antes = cliente.retrato();
-        cliente.setNome(nomeObrigatorio(nome));
-        cliente.setTelefone(opcional(telefone));
+        cliente.setNome(nomeOk);
+        cliente.setTelefone(telefoneOk);
         cliente.setObservacao(opcional(observacao));
         repositorio.saveAndFlush(cliente); // flush roda o @PreUpdate e atualiza o nome de busca
         historico.registrar(ENTIDADE, id, HistoricoService.EDITOU, antes, cliente.retrato());
@@ -91,6 +94,15 @@ public class ClienteService {
             throw new IllegalArgumentException("Informe o nome do cliente");
         }
         return nome.trim().replaceAll("\\s+", " ");
+    }
+
+    /** Telefone é opcional; se vier, tem que ser um celular de WhatsApp válido, e é gravado formatado. */
+    private static String whatsApp(String telefone) {
+        if (telefone == null || telefone.isBlank()) {
+            return null;
+        }
+        return TelefoneWhatsApp.formatar(telefone)
+                .orElseThrow(() -> new IllegalArgumentException("WhatsApp inválido: use (DDD) 9XXXX-XXXX"));
     }
 
     private static String opcional(String texto) {
