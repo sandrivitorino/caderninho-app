@@ -62,9 +62,10 @@ class CobrancaControllerTest {
         String location = resultado.getResponse().getHeader("Location");
         assertThat(location).startsWith("https://wa.me/5511987654321?text=");
         String texto = URLDecoder.decode(location.substring(location.indexOf("text=") + 5), StandardCharsets.UTF_8);
-        // Cobra só o vencido (100), não o saldo todo (150), com a data mais antiga.
-        assertThat(texto).startsWith("Oi, Maria! Tudo bem? Passando pra lembrar do valor de R$ 100,00 do açougue, "
-                + "combinado pra 18/11.");
+        // Cobra o total (150) e lista cada compra, dizendo o que já venceu.
+        assertThat(texto).startsWith("Oi, Maria! Tudo bem? Passando pra lembrar do valor de R$ 150,00 do açougue:\n"
+                + "• 01/11 Compra (venceu 18/11): R$ 100,00\n"
+                + "• 01/11 Compra (vence 30/11): R$ 50,00\n");
         assertThat(clientes.obter(maria.getId()).getCobradoEm()).isEqualTo(RelogioFixo.AGORA);
     }
 
@@ -92,7 +93,7 @@ class CobrancaControllerTest {
 
         String location = resultado.getResponse().getHeader("Location");
         String texto = URLDecoder.decode(location.substring(location.indexOf("text=") + 5), StandardCharsets.UTF_8);
-        assertThat(texto).contains("R$ 50,00").contains("combinado pra 30/11");
+        assertThat(texto).contains("valor de R$ 50,00").contains("(vence 30/11): R$ 50,00");
     }
 
     @Test

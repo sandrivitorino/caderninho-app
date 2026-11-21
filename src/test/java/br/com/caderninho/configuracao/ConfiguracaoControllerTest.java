@@ -33,8 +33,9 @@ class ConfiguracaoControllerTest {
     void padraoVemDaMigracao() {
         Configuracao c = configuracoes.obter();
 
-        assertThat(c.getModeloMensagem()).isEqualTo("Oi, {nome}! Tudo bem? Passando pra lembrar do valor de R$ {valor} "
-                + "do açougue, combinado pra {data}. Se preferir, pode pagar no Pix: {pix}. Obrigada! 😊");
+        assertThat(c.getModeloMensagem()).isEqualTo("Oi, {nome}! Tudo bem? Passando pra lembrar do valor de R$ {valor} do açougue:\n"
+                + "{itens}\n"
+                + "Se preferir, pode pagar no Pix: {pix}. Obrigada! 😊");
         assertThat(c.getHoraNotificacao()).isEqualTo(8);
         assertThat(c.getChavePix()).isNull();
     }
@@ -45,6 +46,7 @@ class ConfiguracaoControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Chave Pix")))
                 .andExpect(content().string(containsString("{link_extrato}")))
+                .andExpect(content().string(containsString("<code>{itens}</code>")))
                 .andExpect(content().string(containsString("Ativar notificações neste celular")));
     }
 

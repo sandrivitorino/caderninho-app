@@ -7,8 +7,14 @@ import br.com.caderninho.configuracao.ConfiguracaoService;
 import br.com.caderninho.extrato.LinkExtrato;
 import br.com.caderninho.saldo.ResumoCliente;
 import br.com.caderninho.saldo.SaldoService;
-import java.math.BigDecimal;
+import br.com.caderninho.lancamento.LancamentoService;
+import br.com.caderninho.lancamento.VendaFiado;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,11 +31,16 @@ public class CobrancaController {
     private final ClienteService clientes;
     private final SaldoService saldos;
     private final ConfiguracaoService configuracoes;
+    private final LancamentoService lancamentos;
+    private final Clock relogio;
 
-    public CobrancaController(ClienteService clientes, SaldoService saldos, ConfiguracaoService configuracoes) {
+    public CobrancaController(ClienteService clientes, SaldoService saldos, ConfiguracaoService configuracoes,
+                              LancamentoService lancamentos, Clock relogio) {
         this.clientes = clientes;
         this.saldos = saldos;
         this.configuracoes = configuracoes;
+        this.lancamentos = lancamentos;
+        this.relogio = relogio;
     }
 
     @PostMapping("/clientes/{id}/cobrar")
@@ -44,11 +55,14 @@ public class CobrancaController {
             return voltarComAviso(id, "Este cliente não deve nada", redirect);
         }
 
-        // Cobra o que já venceu; se nada venceu ainda, lembra do saldo todo.
-        BigDecimal valor = resumo.valorVencido().signum() > 0 ? resumo.valorVencido() : resumo.saldo();
+        // Cobra o total que o cliente deve e lista cada compra em aberto (o que já venceu e o que vai vencer).
+        Map<Long, VendaFiado> vendasPorId = lancamentos.vendasDoCliente(id).stream()
+                .collect(Collectors.toMap(VendaFiado::getId, Function.identity()));
+        String itens = MensagemCobranca.listarItens(resumo.emAberto(), vendasPorId, LocalDate.now(relogio));
         Configuracao config = configuracoes.obter();
-        String texto = MensagemCobranca.montar(config.getModeloMensagem(), cliente.getNome(), valor,
-                resumo.vencimentoMaisAntigo(), config.getChavePix(), LinkExtrato.absoluto(cliente.getTokenExtrato()));
+        String texto = MensagemCobranca.montar(config.getModeloMensagem(), cliente.getNome(), resumo.saldo(),
+                resumo.vencimentoMaisAntigo(), config.getChavePix(), LinkExtrato.absoluto(cliente.getTokenExtrato()),
+                itens);
 
         clientes.marcarCobrado(id);
 
