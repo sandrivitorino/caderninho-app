@@ -64,3 +64,76 @@ body {
 
 .aviso { padding: 0.75rem; border-radius: 8px; background: var(--cor-suave); }
 .aviso.erro { background: #fde7ea; color: var(--cor-erro); font-weight: 600; }
+
+/* ---------- Tela "Hoje" ---------- */
+body { padding-bottom: 4.5rem; } /* espaço para a barra de abas */
+h2 { font-size: 1.2rem; margin: 1.5rem 0 0.5rem; }
+
+.cartao { border-radius: 12px; padding: 1rem; background: var(--cor-suave); }
+.cartao.destaque { background: var(--cor-principal); color: #fff; }
+.cartao .rotulo { margin: 0; font-size: 1rem; opacity: 0.9; }
+.valor-grande { margin: 0.25rem 0; font-size: 2.2rem; font-weight: 800; }
+.secundario { margin: 0; }
+
+.vazio { color: #444; }
+.lista { list-style: none; margin: 0; padding: 0; }
+.lista li { border-bottom: 1px solid #ddd; }
+
+.item-vencido { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 0; }
+.item-vencido form { margin: 0; }
+.item-info {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.1rem 0.5rem;
+    color: inherit;
+    text-decoration: none;
+}
+.item-info .nome { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-info .valor { font-weight: 700; text-align: right; }
+.item-info .atraso { color: var(--cor-erro); font-size: 0.95rem; }
+.etiqueta {
+    justify-self: end;
+    font-size: 0.85rem;
+    background: #e6f0e6;
+    color: #1d5c1d;
+    border-radius: 6px;
+    padding: 0 0.4rem;
+}
+.botao:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Botões grandes fixos acima da barra de abas. */
+.conteudo.com-acoes { padding-bottom: 6rem; }
+.acoes-fixas {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 3.5rem;
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: rgba(255, 255, 255, 0.95);
+}
+.acoes-fixas .botao { flex: 1; margin-top: 0; }
+
+/* ---------- Barra de abas ---------- */
+.abas {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3.5rem;
+    display: flex;
+    background: #fff;
+    border-top: 2px solid #ccc;
+}
+.abas a {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--cor-texto);
+    font-weight: 700;
+    text-decoration: none;
+}

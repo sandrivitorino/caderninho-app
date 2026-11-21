@@ -1,9 +1,40 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout :: pagina('Caderninho', ~{::main})}">
+      th:replace="~{layout :: pagina('Hoje', ~{::main})}">
 <body>
-<main class="conteudo">
-    <p>Caderninho</p>
+<main class="conteudo com-acoes">
+    <section class="cartao destaque">
+        <p class="rotulo">Dinheiro na rua</p>
+        <p class="valor-grande" th:text="${@fmt.dinheiro(painel.dinheiroNaRua())}">R$ 0,00</p>
+        <p class="secundario">
+            <span th:text="|Recebido em ${mes}|">Recebido em novembro</span>:
+            <strong th:text="${@fmt.dinheiro(painel.recebidoNoMes())}">R$ 0,00</strong>
+        </p>
+    </section>
+
+    <h2>Vencidos</h2>
+    <p class="vazio" th:if="${painel.vencidos().isEmpty()}">Ninguém com conta vencida. 🙂</p>
+
+    <ul class="lista">
+        <li class="item-vencido" th:each="linha : ${painel.vencidos()}">
+            <a class="item-info" th:href="@{/clientes/{id}(id=${linha.clienteId()})}">
+                <span class="nome" th:text="${linha.nome()}">Maria</span>
+                <span class="valor" th:text="${@fmt.dinheiro(linha.valorVencido())}">R$ 100,00</span>
+                <span class="atraso" th:text="${linha.diasAtraso() == 0} ? 'vence hoje'
+                        : (${linha.diasAtraso() == 1} ? 'há 1 dia' : |há ${linha.diasAtraso()} dias|)">há 2 dias</span>
+                <span class="etiqueta" th:if="${linha.cobradoEm() != null}"
+                      th:text="|cobrado em ${@fmt.diaMes(linha.cobradoEm())}|">cobrado em 19/11</span>
+            </a>
+            <form method="post" th:action="@{/clientes/{id}/cobrar(id=${linha.clienteId()})}">
+                <button type="submit" class="botao" disabled>Cobrar</button>
+            </form>
+        </li>
+    </ul>
+
+    <div class="acoes-fixas">
+        <a class="botao principal" th:href="@{/vendas/nova}">+ Venda fiado</a>
+        <a class="botao" th:href="@{/pagamentos/novo}">+ Pagamento</a>
+    </div>
 </main>
 </body>
 </html>

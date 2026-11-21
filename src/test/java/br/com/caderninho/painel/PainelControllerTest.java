@@ -1,0 +1,61 @@
+package br.com.caderninho.painel;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import br.com.caderninho.RelogioFixo;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles({"dev", "test"})
+@Import(RelogioFixo.class)
+@WithMockUser
+class PainelControllerTest {
+
+    @Autowired MockMvc mvc;
+    @MockitoBean PainelService painel;
+
+    @Test
+    void mostraTotaisFormatados() throws Exception {
+        when(painel.montar()).thenReturn(new Painel(new BigDecimal("140.00"), new BigDecimal("30.00"), List.of(
+                new LinhaVencido(1L, "Ana", new BigDecimal("100.00"), 2, true, Instant.parse("2026-11-19T13:00:00Z")),
+                new LinhaVencido(3L, "Carla", new BigDecimal("40.00"), 0, false, null))));
+
+        mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("R$ 140,00")))
+                .andExpect(content().string(containsString("Recebido em novembro")))
+                .andExpect(content().string(containsString("R$ 30,00")))
+                .andExpect(content().string(containsString("+ Venda fiado")))
+                .andExpect(content().string(containsString("+ Pagamento")))
+                .andExpect(content().string(containsString("há 2 dias")))
+                .andExpect(content().string(containsString("vence hoje")))
+                .andExpect(content().string(containsString("cobrado em 19/11")));
+    }
+
+    @Test
+    void semVencidosMostraMensagemTranquila() throws Exception {
+        when(painel.montar()).thenReturn(new Painel(new BigDecimal("0.00"), new BigDecimal("0.00"), List.of()));
+
+        mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Ninguém com conta vencida")))
+                .andExpect(content().string(not(containsString("cobrado em"))));
+    }
+}

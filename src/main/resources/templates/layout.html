@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:fragment="pagina(titulo, conteudo)">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="pagina(titulo, conteudo)">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,5 +15,10 @@
     <main th:replace="${conteudo}">
         conteúdo da página
     </main>
+    <nav class="abas" sec:authorize="isAuthenticated()">
+        <a th:href="@{/}">Hoje</a>
+        <a th:href="@{/clientes}">Clientes</a>
+        <a th:href="@{/configuracoes}">Ajustes</a>
+    </nav>
 </body>
 </html>
