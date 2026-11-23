@@ -5,11 +5,11 @@
 <main class="conteudo pagina-login">
     <div class="marca-login">
         <img th:src="@{/icones/icone-192.png}" alt="" width="72" height="72">
-        <p>Caderninho do Açougue</p>
+        <p class="nome-acougue">Caderninho do <span>Açougue do Cici</span></p>
     </div>
     <p class="aviso erro" th:if="${param.error}">Usuário ou senha incorretos.</p>
     <p class="aviso" th:if="${param.saiu}">Você saiu.</p>
-    <form method="post" th:action="@{/login}" class="formulario">
+    <form method="post" th:action="@{/login}" class="formulario" id="form-entrar">
         <label for="username">Usuário</label>
         <input id="username" name="username" autocomplete="username" autocapitalize="none" required autofocus>
 
@@ -22,6 +22,40 @@
 
         <button type="submit" class="botao principal">Entrar</button>
     </form>
+
+    <!-- Tela de carregamento: aparece ao tocar em Entrar (js/entrar.js). -->
+    <div class="tela-carregando" id="tela-carregando" hidden>
+        <!-- Cabeça de boi de frente. Chifres e orelhas ficam atrás da cabeça (que tem fundo opaco),
+             assim o contorno não cruza por dentro. pathLength="1" permite "desenhar" o traço. -->
+        <svg class="boi-carregando" viewBox="0 50 630 530" aria-hidden="true">
+            <g class="traco">
+                <path pathLength="1" d="M405 152 C442 150 482 128 492 76 C503 86 508 112 500 134 C486 168 456 188 424 188 Z"/>
+                <path pathLength="1" d="M225 152 C188 150 148 128 138 76 C127 86 122 112 130 134 C144 168 174 188 206 188 Z"/>
+                <path pathLength="1" d="M428 206 C478 182 556 178 606 216 C614 228 606 250 584 266 C544 292 480 288 434 258 Z"/>
+                <path pathLength="1" d="M202 206 C152 182 74 178 24 216 C16 228 24 250 46 266 C86 292 150 288 196 258 Z"/>
+                <path pathLength="1" d="M315 118 C328 104 348 106 356 120 C368 122 378 128 378 138 C398 146 422 156 434 172 C444 196 440 228 436 258 C430 300 416 350 408 388 C402 414 428 438 430 478 C432 520 404 548 368 552 C350 554 330 554 315 554 C300 554 280 554 262 552 C226 548 198 520 200 478 C202 438 228 414 222 388 C214 350 200 300 194 258 C190 228 186 196 196 172 C208 156 232 146 252 138 C252 128 262 122 274 120 C282 106 302 104 315 118 Z"/>
+            </g>
+            <g class="cor">
+                <path d="M405 152 C442 150 482 128 492 76 C503 86 508 112 500 134 C486 168 456 188 424 188 Z"/>
+                <path d="M225 152 C188 150 148 128 138 76 C127 86 122 112 130 134 C144 168 174 188 206 188 Z"/>
+                <path d="M428 206 C478 182 556 178 606 216 C614 228 606 250 584 266 C544 292 480 288 434 258 Z"/>
+                <path d="M202 206 C152 182 74 178 24 216 C16 228 24 250 46 266 C86 292 150 288 196 258 Z"/>
+                <path d="M315 118 C328 104 348 106 356 120 C368 122 378 128 378 138 C398 146 422 156 434 172 C444 196 440 228 436 258 C430 300 416 350 408 388 C402 414 428 438 430 478 C432 520 404 548 368 552 C350 554 330 554 315 554 C300 554 280 554 262 552 C226 548 198 520 200 478 C202 438 228 414 222 388 C214 350 200 300 194 258 C190 228 186 196 196 172 C208 156 232 146 252 138 C252 128 262 122 274 120 C282 106 302 104 315 118 Z"/>
+            </g>
+            <g class="rosto">
+                <path d="M286 150 C300 160 307 158 315 150 C323 158 330 160 344 150 C334 176 322 200 315 232 C308 200 296 176 286 150 Z"/>
+                <path d="M224 240 C244 262 250 298 242 330 C236 300 228 276 212 256 Z"/>
+                <path d="M406 240 C386 262 380 298 388 330 C394 300 402 276 418 256 Z"/>
+                <path d="M240 436 C270 410 360 410 390 436 C358 426 272 426 240 436 Z"/>
+                <path d="M266 466 C246 478 248 506 272 512 C262 500 260 484 276 474 Z"/>
+                <path d="M364 466 C384 478 382 506 358 512 C368 500 370 484 354 474 Z"/>
+                <path class="boca" d="M282 534 C302 541 328 541 348 534"/>
+            </g>
+        </svg>
+        <p class="nome-acougue">Caderninho do <span>Açougue do Cici</span></p>
+        <p class="legenda">Abrindo o caderninho…</p>
+    </div>
+    <script th:src="@{/js/entrar.js}" defer></script>
 </main>
 </body>
 </html>

@@ -3,6 +3,8 @@ package br.com.caderninho.seguranca;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -21,6 +23,16 @@ class SegurancaTest {
 
     @Autowired
     MockMvc mvc;
+
+    @Test
+    void telaDeLoginTemNomeDoAcougueEBoiCarregando() throws Exception {
+        mvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Caderninho do <span>Açougue do Cici</span>")))
+                .andExpect(content().string(containsString("class=\"boi-carregando\"")))
+                .andExpect(content().string(containsString("Abrindo o caderninho…")))
+                .andExpect(content().string(containsString("/js/entrar.js")));
+    }
 
     @Test
     void semLoginRedirecionaParaLogin() throws Exception {
