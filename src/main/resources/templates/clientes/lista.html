@@ -12,7 +12,7 @@
 
     <p class="vazio" th:if="${linhas.isEmpty()}">Nenhum cliente encontrado.</p>
 
-    <ul class="lista">
+    <ul class="folha">
         <li th:each="linha : ${linhas}">
             <a class="item-cliente" th:href="@{${linha.link()}}">
                 <span class="nome" th:text="${linha.nome()}">Maria</span>

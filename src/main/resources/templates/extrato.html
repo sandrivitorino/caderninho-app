@@ -16,7 +16,7 @@
 <main class="conteudo">
     <p th:text="|Olá, ${primeiroNome}! Este é o seu extrato.|">Olá, Maria! Este é o seu extrato.</p>
 
-    <section class="cartao">
+    <section class="resumo-cliente">
         <p class="rotulo" th:text="${resumo.saldo().signum() < 0} ? 'Seu crédito' : 'Total em aberto'">Total em aberto</p>
         <p class="valor-grande" th:text="${@fmt.dinheiro(resumo.saldo().abs())}">R$ 0,00</p>
         <p class="atraso" th:if="${resumo.valorVencido().signum() > 0}"
@@ -25,7 +25,7 @@
 
     <h2>Lançamentos</h2>
     <p class="vazio" th:if="${linhas.isEmpty()}">Nenhum lançamento.</p>
-    <ul class="lista">
+    <ul class="folha">
         <li class="movimento" th:each="l : ${linhas}">
             <div class="mov-info">
                 <span class="data" th:text="${l.doCaderno()} ? 'anterior' : ${@fmt.data(l.data())}">20/11/2026</span>

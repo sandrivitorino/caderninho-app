@@ -125,7 +125,7 @@ class CobrancaControllerTest {
         venda(jose, "30.00", LocalDate.of(2026, 11, 18));
 
         mvc.perform(get("/clientes/" + maria.getId()))
-                .andExpect(content().string(containsString("<button type=\"submit\" class=\"botao\">Cobrar</button>")));
+                .andExpect(content().string(containsString("<button type=\"submit\" class=\"botao whatsapp\">Cobrar</button>")));
         mvc.perform(get("/clientes/" + jose.getId()))
                 .andExpect(content().string(containsString("Adicione o WhatsApp do cliente")));
     }

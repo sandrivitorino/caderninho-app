@@ -55,7 +55,7 @@ public class SegurancaConfig {
     public SecurityFilterChain filtros(HttpSecurity http, TokenBasedRememberMeServices lembrarDeMim) throws Exception {
         http
             .authorizeHttpRequests(regras -> regras
-                .requestMatchers("/login", "/css/**", "/js/**", "/icones/**", "/manifest.json", "/sw.js", "/e/**", "/error")
+                .requestMatchers("/login", "/css/**", "/js/**", "/icones/**", "/fontes/**", "/manifest.json", "/sw.js", "/e/**", "/error")
                     .permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated())

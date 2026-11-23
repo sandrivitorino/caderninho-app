@@ -2,37 +2,39 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: pagina('Hoje', ~{::main})}">
 <body>
-<main class="conteudo com-acoes">
-    <section class="cartao destaque">
-        <p class="rotulo">Dinheiro na rua</p>
-        <p class="valor-grande" th:text="${@fmt.dinheiro(painel.dinheiroNaRua())}">R$ 0,00</p>
-        <p class="secundario">
-            <span th:text="|Recebido em ${mes}|">Recebido em novembro</span>:
+<main class="conteudo pagina-hoje">
+    <section class="comanda" aria-label="Resumo do fiado">
+        <p class="comanda-rotulo">Dinheiro na rua</p>
+        <p class="comanda-valor" th:text="${@fmt.dinheiro(painel.dinheiroNaRua())}">R$ 0,00</p>
+        <p class="comanda-rodape">
+            <span th:text="|Recebido em ${mes}|">Recebido em novembro</span>
             <strong th:text="${@fmt.dinheiro(painel.recebidoNoMes())}">R$ 0,00</strong>
         </p>
     </section>
 
-    <h2>Vencidos</h2>
-    <p class="vazio" th:if="${painel.vencidos().isEmpty()}">Ninguém com conta vencida. 🙂</p>
+    <section class="vencidos" aria-labelledby="titulo-vencidos">
+        <h2 id="titulo-vencidos">Vencidos</h2>
+        <p class="vazio" th:if="${painel.vencidos().isEmpty()}">Ninguém com conta vencida. 🙂</p>
 
-    <ul class="lista">
-        <li class="item-vencido" th:each="linha : ${painel.vencidos()}">
-            <a class="item-info" th:href="@{/clientes/{id}(id=${linha.clienteId()})}">
-                <span class="nome" th:text="${linha.nome()}">Maria</span>
-                <span class="valor" th:text="${@fmt.dinheiro(linha.valorVencido())}">R$ 100,00</span>
-                <span class="atraso" th:text="${linha.diasAtraso() == 0} ? 'vence hoje'
-                        : (${linha.diasAtraso() == 1} ? 'há 1 dia' : |há ${linha.diasAtraso()} dias|)">há 2 dias</span>
-                <span class="etiqueta" th:if="${linha.cobradoEm() != null}"
-                      th:text="|cobrado em ${@fmt.diaMes(linha.cobradoEm())}|">cobrado em 19/11</span>
-                <span class="sem-whatsapp" th:unless="${linha.podeCobrar()}">adicione o WhatsApp do cliente</span>
-            </a>
-            <form method="post" th:action="@{/clientes/{id}/cobrar(id=${linha.clienteId()})}">
-                <button type="submit" class="botao" th:if="${linha.podeCobrar()}">Cobrar</button>
-                <button type="button" class="botao" disabled th:unless="${linha.podeCobrar()}"
-                        title="Adicione o WhatsApp do cliente">Cobrar</button>
-            </form>
-        </li>
-    </ul>
+        <ul class="folha" th:unless="${painel.vencidos().isEmpty()}">
+            <li class="item-vencido" th:each="linha : ${painel.vencidos()}"
+                th:classappend="${linha.diasAtraso() == 0} ? 'hoje' : 'atrasado'">
+                <a class="item-info" th:href="@{/clientes/{id}(id=${linha.clienteId()})}">
+                    <span class="nome" th:text="${linha.nome()}">Maria</span>
+                    <span class="valor" th:text="${@fmt.dinheiro(linha.valorVencido())}">R$ 100,00</span>
+                    <span class="atraso" th:text="${linha.diasAtraso() == 0} ? 'vence hoje'
+                            : (${linha.diasAtraso() == 1} ? 'há 1 dia' : |há ${linha.diasAtraso()} dias|)">há 2 dias</span>
+                    <span class="etiqueta" th:if="${linha.cobradoEm() != null}"
+                          th:text="|cobrado em ${@fmt.diaMes(linha.cobradoEm())}|">cobrado em 19/11</span>
+                    <span class="sem-whatsapp" th:unless="${linha.podeCobrar()}">adicione o WhatsApp do cliente</span>
+                </a>
+                <form method="post" th:action="@{/clientes/{id}/cobrar(id=${linha.clienteId()})}">
+                    <button type="submit" class="botao whatsapp" th:if="${linha.podeCobrar()}">Cobrar</button>
+                    <button type="button" class="botao whatsapp" disabled th:unless="${linha.podeCobrar()}">Cobrar</button>
+                </form>
+            </li>
+        </ul>
+    </section>
 
     <div class="acoes-fixas">
         <a class="botao principal" th:href="@{/vendas/nova}">+ Venda fiado</a>

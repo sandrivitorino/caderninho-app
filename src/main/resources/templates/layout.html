@@ -3,8 +3,8 @@
       th:fragment="pagina(titulo, conteudo)">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#8b1e1e">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#8C1D2F">
     <!-- Token CSRF para os pedidos feitos por JavaScript (ex.: ativar notificações). -->
     <meta name="_csrf" th:if="${_csrf}" th:content="${_csrf.token}">
     <meta name="_csrf_header" th:if="${_csrf}" th:content="${_csrf.headerName}">
@@ -12,6 +12,7 @@
     <link rel="manifest" th:href="@{/manifest.json}">
     <link rel="icon" type="image/png" th:href="@{/icones/icone-192.png}">
     <link rel="apple-touch-icon" th:href="@{/icones/icone-192.png}">
+    <link rel="preload" th:href="@{/fontes/atkinson-hyperlegible-next.woff2}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <script th:src="@{/js/mascaras.js}" defer></script>
     <script>
@@ -21,17 +22,38 @@
     </script>
 </head>
 <body>
-    <header class="topo">
-        <h1 th:text="${titulo}">Caderninho</h1>
-    </header>
-    <main th:replace="${conteudo}">
-        conteúdo da página
-    </main>
-    <nav class="abas" sec:authorize="isAuthenticated()">
-        <a th:href="@{/}">Hoje</a>
-        <a th:href="@{/clientes}">Clientes</a>
-        <a th:href="@{/configuracoes}">Ajustes</a>
-        <a th:href="@{/admin/historico}" sec:authorize="hasRole('ADMIN')">Admin</a>
+<div class="app" th:with="c=${caminhoAtual} ?: ''">
+    <nav class="abas" aria-label="Menu" sec:authorize="isAuthenticated()">
+        <a class="marca" th:href="@{/}">
+            <img th:src="@{/icones/icone-192.png}" alt="" width="36" height="36">
+            <span>Caderninho</span>
+        </a>
+        <a th:href="@{/}" th:classappend="${c == '/'} ? 'ativa'" th:attr="aria-current=${c == '/'} ? 'page'">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+            <span>Hoje</span>
+        </a>
+        <a th:href="@{/clientes}"
+           th:classappend="${c.startsWith('/clientes') or c.startsWith('/vendas') or c.startsWith('/pagamentos')} ? 'ativa'">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg>
+            <span>Clientes</span>
+        </a>
+        <a th:href="@{/configuracoes}" th:classappend="${c.startsWith('/configuracoes')} ? 'ativa'">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>
+            <span>Ajustes</span>
+        </a>
+        <a th:href="@{/admin/historico}" sec:authorize="hasRole('ADMIN')" th:classappend="${c.startsWith('/admin')} ? 'ativa'">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.4-3.1 8.2-7.5 9.5-4.4-1.3-7.5-5.1-7.5-9.5V6z"/><path d="M12 8v4l2.5 1.5"/></svg>
+            <span>Admin</span>
+        </a>
     </nav>
+    <div class="area">
+        <header class="topo">
+            <h1 th:text="${titulo}">Caderninho</h1>
+        </header>
+        <main th:replace="${conteudo}">
+            conteúdo da página
+        </main>
+    </div>
+</div>
 </body>
 </html>

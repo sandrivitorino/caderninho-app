@@ -2,26 +2,31 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: pagina(${cliente.nome}, ~{::main})}">
 <body>
-<main class="conteudo">
+<main class="conteudo pagina-cliente">
     <p class="aviso" th:if="${aviso}" th:text="${aviso}">Aviso</p>
 
-    <section class="cartao">
-        <p class="secundario" th:if="${cliente.telefone}" th:text="${cliente.telefone}">(11) 98765-4321</p>
-        <p class="secundario" th:if="${cliente.observacao}" th:text="${cliente.observacao}">observação</p>
+    <section class="resumo-cliente">
+        <div class="contato" th:if="${cliente.telefone != null or cliente.observacao != null}">
+            <span th:if="${cliente.telefone}" th:text="${cliente.telefone}">(11) 98765-4321</span>
+            <span th:if="${cliente.observacao}" th:text="${cliente.observacao}">observação</span>
+        </div>
         <p class="rotulo" th:text="${resumo.saldo().signum() < 0} ? 'Crédito do cliente' : 'Deve'">Deve</p>
-        <p class="valor-grande" th:text="${@fmt.dinheiro(resumo.saldo().abs())}">R$ 0,00</p>
-        <p class="atraso" th:if="${resumo.valorVencido().signum() > 0}"
-           th:text="|Vencido: ${@fmt.dinheiro(resumo.valorVencido())}|">Vencido: R$ 0,00</p>
-        <p class="secundario" th:if="${cliente.cobradoEm}"
-           th:text="|Cobrado em ${@fmt.diaMes(cliente.cobradoEm)}|">Cobrado em 19/11</p>
+        <p class="valor-grande" th:classappend="${resumo.saldo().signum() < 0} ? 'credito'"
+           th:text="${@fmt.dinheiro(resumo.saldo().abs())}">R$ 0,00</p>
+        <p class="situacao">
+            <span class="atraso" th:if="${resumo.valorVencido().signum() > 0}"
+                  th:text="|Vencido: ${@fmt.dinheiro(resumo.valorVencido())}|">Vencido: R$ 0,00</span>
+            <span class="etiqueta" th:if="${cliente.cobradoEm}"
+                  th:text="|cobrado em ${@fmt.diaMes(cliente.cobradoEm)}|">cobrado em 19/11</span>
+        </p>
     </section>
 
     <div class="botoes-grade">
         <a class="botao principal" th:href="@{/vendas/nova(clienteId=${cliente.id})}">+ Venda fiado</a>
         <a class="botao" th:href="@{/pagamentos/novo(clienteId=${cliente.id})}">+ Pagamento</a>
         <form method="post" th:action="@{/clientes/{id}/cobrar(id=${cliente.id})}">
-            <button type="submit" class="botao" th:if="${temWhatsApp and resumo.saldo().signum() > 0}">Cobrar</button>
-            <button type="button" class="botao" disabled th:unless="${temWhatsApp and resumo.saldo().signum() > 0}">Cobrar</button>
+            <button type="submit" class="botao whatsapp" th:if="${temWhatsApp and resumo.saldo().signum() > 0}">Cobrar</button>
+            <button type="button" class="botao whatsapp" disabled th:unless="${temWhatsApp and resumo.saldo().signum() > 0}">Cobrar</button>
         </form>
         <a class="botao" th:href="@{/clientes/{id}/editar(id=${cliente.id})}">Editar</a>
     </div>
@@ -43,17 +48,23 @@
 
     <h2>Histórico</h2>
     <p class="vazio" th:if="${movimentos.isEmpty()}">Nada lançado ainda.</p>
-    <ul class="lista">
-        <li class="movimento" th:each="m : ${movimentos}">
-            <div class="mov-info">
-                <span class="data" th:text="${m.doCaderno()} ? 'do caderno de papel' : ${@fmt.data(m.data())}">20/11/2026</span>
-                <span class="titulo" th:text="${m.titulo()}">Venda fiado</span>
-                <span class="detalhe" th:if="${m.venda()}" th:text="|cobrar em ${@fmt.diaMes(m.dataCobranca())}|">cobrar em 27/11</span>
-                <span class="detalhe" th:unless="${m.venda()}" th:text="${m.forma()}">Pix</span>
-            </div>
-            <span class="valor" th:classappend="${m.venda()} ? 'deve' : 'pago'"
-                  th:text="${m.venda()} ? ${@fmt.dinheiro(m.valor())} : |− ${@fmt.dinheiro(m.valor())}|">R$ 0,00</span>
-            <a class="editar" th:href="@{${m.editarUrl()}}">Editar</a>
+    <ul class="folha" th:unless="${movimentos.isEmpty()}">
+        <li th:each="m : ${movimentos}">
+            <a class="movimento editavel" th:href="@{${m.editarUrl()}}"
+               th:attr="aria-label=|Editar ${m.titulo()}|">
+                <span class="mov-info">
+                    <span class="titulo" th:text="${m.titulo()}">Venda fiado</span>
+                    <span class="detalhe">
+                        <span th:unless="${m.doCaderno()}" th:text="${@fmt.data(m.data())}">20/11/2026</span>
+                        <span th:if="${m.venda()}"
+                              th:text="${m.doCaderno()} ? |cobrar em ${@fmt.diaMes(m.dataCobranca())}| : |· cobrar em ${@fmt.diaMes(m.dataCobranca())}|">· cobrar em 27/11</span>
+                        <span th:unless="${m.venda()}" th:text="|· ${m.forma()}|">· Pix</span>
+                    </span>
+                </span>
+                <span class="valor" th:classappend="${m.venda()} ? 'deve' : 'pago'"
+                      th:text="${m.venda()} ? ${@fmt.dinheiro(m.valor())} : |− ${@fmt.dinheiro(m.valor())}|">R$ 0,00</span>
+                <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </a>
         </li>
     </ul>
 </main>

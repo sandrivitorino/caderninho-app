@@ -1,6 +1,6 @@
 // Service worker do Caderninho: guarda o visual (CSS e ícones) e mostra as notificações push.
-const CACHE = 'caderninho-v1';
-const ARQUIVOS = ['/css/app.css', '/icones/icone-192.png', '/icones/icone-512.png'];
+const CACHE = 'caderninho-v2';
+const ARQUIVOS = ['/css/app.css', '/fontes/atkinson-hyperlegible-next.woff2', '/icones/icone-192.png', '/icones/icone-512.png'];
 
 self.addEventListener('install', (evento) => {
   evento.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ARQUIVOS)));

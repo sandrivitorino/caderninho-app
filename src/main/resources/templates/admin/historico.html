@@ -7,7 +7,7 @@
     <p class="dica">Últimas 200 alterações, mais recentes primeiro.</p>
     <p class="vazio" th:if="${linhas.isEmpty()}">Nenhuma alteração ainda.</p>
 
-    <ul class="lista">
+    <ul class="folha">
         <li class="historico" th:each="h : ${linhas}">
             <p class="hist-cabecalho">
                 <strong th:text="${h.acao}">EXCLUIU</strong>
