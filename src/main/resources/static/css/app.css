@@ -668,7 +668,6 @@ body.publico { padding-bottom: 0; }
 }
 
 /* ---------- Itens que o pagamento quita ---------- */
-.grupo legend .opcional { font-weight: 400; color: var(--apagado); }
 .item-pagavel {
     display: flex;
     align-items: center;
@@ -735,5 +734,4 @@ body.publico { padding-bottom: 0; }
 
 @media (min-width: 900px) {
     .periodos { margin: 0; padding: 0 0 0.4rem; overflow: visible; }
-    .pagina-extrato { max-width: 48rem; }
 }

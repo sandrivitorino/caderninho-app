@@ -19,7 +19,7 @@
         <input id="valor" name="valor" data-mascara="dinheiro" th:value="${valor}" inputmode="decimal" autocomplete="off" placeholder="0,00">
 
         <fieldset class="grupo itens-pagamento" th:unless="${itens.isEmpty()}">
-            <legend>O que ele está pagando? <span class="opcional">(opcional)</span></legend>
+            <legend>O que ele está pagando?</legend>
             <p class="dica">Marque os itens e o valor se preenche. Sem marcar nada, quita os mais antigos primeiro.</p>
             <label class="item-pagavel" th:each="i : ${itens}">
                 <input type="checkbox" name="vendas" th:value="${i.vendaId()}" th:checked="${i.marcado()}"
