@@ -37,3 +37,35 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Segurança: nunca versionar segredos, bancos de dados nem backups ###
+# Variáveis de ambiente e configurações locais com senhas
+.env
+.env.*
+*.env
+application-local*.yml
+application-local*.properties
+application-secret*.yml
+# Chaves, certificados e armazéns de chaves (inclui as chaves VAPID das notificações)
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+vapid*.txt
+# Bancos de dados locais (têm os dados reais dos clientes) e backups
+dados/
+banco/
+banco-backup-*/
+*.mv.db
+*.trace.db
+*.sql.gz
+*.dump
+*.bak
+*.bundle
+# Ferramentas e arquivos pessoais
+*.log
+Thumbs.db
+.DS_Store
