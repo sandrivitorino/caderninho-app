@@ -251,6 +251,11 @@ public class LancamentoController {
     private void prepararPagamento(Model model, Cliente cliente, Long pagamentoId, String valor, LocalDate data,
                                    FormaPagamento forma, String chaveEnvio, Set<Long> marcados, String erro) {
         model.addAttribute("itens", itensPagaveis(cliente.getId(), pagamentoId, marcados));
+        // Quanto ele deve sem contar este pagamento: base do aviso "vai continuar devendo".
+        BigDecimal saldoAntes = pagamentoId == null
+                ? saldos.resumo(cliente.getId()).saldo()
+                : saldos.resumoSemPagamento(cliente.getId(), pagamentoId).saldo();
+        model.addAttribute("saldoAntes", Dinheiro.numero(saldoAntes));
         model.addAttribute("cliente", cliente);
         model.addAttribute("pagamentoId", pagamentoId);
         model.addAttribute("saldo", saldos.resumo(cliente.getId()).saldo());

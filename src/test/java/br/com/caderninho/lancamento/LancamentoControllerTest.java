@@ -229,6 +229,26 @@ class LancamentoControllerTest {
     }
 
     @Test
+    void formularioPagamentoTemSaldoParaOAviso() throws Exception {
+        vender("85.50", "picanha");
+
+        mvc.perform(get("/pagamentos/novo").param("clienteId", maria.getId().toString()))
+                .andExpect(content().string(containsString("data-saldo=\"85,50\"")))
+                .andExpect(content().string(containsString("id=\"aviso-restante\"")));
+    }
+
+    @Test
+    void editarPagamentoUsaSaldoSemEle() throws Exception {
+        vender("100.00", "picanha");
+        Pagamento pagamento = lancamentos.registrarPagamento(maria.getId(), new BigDecimal("40"),
+                LocalDate.of(2026, 11, 18), FormaPagamento.PIX, UUID.randomUUID().toString(), false);
+
+        // Sem este pagamento ele devia 100; o aviso parte daí.
+        mvc.perform(get("/pagamentos/" + pagamento.getId() + "/editar"))
+                .andExpect(content().string(containsString("data-saldo=\"100,00\"")));
+    }
+
+    @Test
     void confirmacaoDeExcedenteLevaOsItens() throws Exception {
         VendaFiado linguica = vender("27.34", "linguiça");
 

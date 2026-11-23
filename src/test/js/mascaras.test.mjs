@@ -84,3 +84,11 @@ test('soma dos itens marcados no pagamento', () => {
   assert.equal(M.somar(['1.200,00', '0,50']), '1.200,50');
   assert.equal(M.somar([]), '');
 });
+
+test('aviso do pagamento: quanto vai continuar devendo', () => {
+  assert.equal(M.restante('570,00', '360,00'), 'Vai continuar devendo R$ 210,00');
+  assert.equal(M.restante('55,00', '55,00'), 'Quita tudo');
+  assert.equal(M.restante('50,00', '70,00'), 'Fica com crédito de R$ 20,00');
+  assert.equal(M.restante('1.200,50', '0,50'), 'Vai continuar devendo R$ 1.200,00');
+  assert.equal(M.restante('55,00', ''), '');
+});

@@ -79,7 +79,20 @@
     return centavos === 0 ? '' : dinheiro(String(centavos));
   }
 
-  const Mascaras = { telefone, telefoneFinal, dinheiro, dinheiroColado, somar };
+  /**
+   * Aviso da tela de pagamento: compara o que o cliente deve (saldo) com o que está pagando (valor).
+   * "Vai continuar devendo R$ 210,00", "Quita tudo" ou "Fica com crédito de R$ 20,00".
+   */
+  function restante(saldo, valor) {
+    if (digitos(valor) === '') return '';
+    const sinal = String(saldo == null ? '' : saldo).trim().startsWith('-') ? -1 : 1;
+    const diferenca = sinal * Number(digitos(saldo) || '0') - Number(digitos(valor));
+    if (diferenca > 0) return 'Vai continuar devendo R$ ' + dinheiro(String(diferenca));
+    if (diferenca === 0) return 'Quita tudo';
+    return 'Fica com crédito de R$ ' + dinheiro(String(-diferenca));
+  }
+
+  const Mascaras = { telefone, telefoneFinal, dinheiro, dinheiroColado, somar, restante };
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = Mascaras; // nos testes (Node)

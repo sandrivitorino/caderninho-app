@@ -742,3 +742,4 @@ body.publico { padding-bottom: 0; }
 .mov-info .detalhe.vencido { color: var(--vermelho); font-weight: 700; }
 .historico-completo { margin-top: 1.25rem; }
 .historico-completo .folha { margin-top: 0.4rem; }
+.aviso-restante { margin: 0.1rem 0 0; min-height: 1.4em; font-weight: 700; color: var(--apagado); }
