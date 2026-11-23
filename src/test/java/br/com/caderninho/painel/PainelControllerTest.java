@@ -41,6 +41,7 @@ class PainelControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("R$ 140,00")))
                 .andExpect(content().string(containsString("Recebido em novembro")))
+                .andExpect(content().string(containsString("href=\"/extrato?periodo=mes\"")))
                 .andExpect(content().string(containsString("R$ 30,00")))
                 .andExpect(content().string(containsString("+ Venda fiado")))
                 .andExpect(content().string(containsString("+ Pagamento")))

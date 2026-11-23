@@ -6,10 +6,13 @@
     <section class="comanda" aria-label="Resumo do fiado">
         <p class="comanda-rotulo">Dinheiro na rua</p>
         <p class="comanda-valor" th:text="${@fmt.dinheiro(painel.dinheiroNaRua())}">R$ 0,00</p>
-        <p class="comanda-rodape">
+        <a class="comanda-rodape" th:href="@{/extrato(periodo='mes')}">
             <span th:text="|Recebido em ${mes}|">Recebido em novembro</span>
-            <strong th:text="${@fmt.dinheiro(painel.recebidoNoMes())}">R$ 0,00</strong>
-        </p>
+            <strong>
+                <span th:text="${@fmt.dinheiro(painel.recebidoNoMes())}">R$ 0,00</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </strong>
+        </a>
     </section>
 
     <section class="vencidos" aria-labelledby="titulo-vencidos">

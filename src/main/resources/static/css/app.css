@@ -258,6 +258,18 @@ h2 {
     padding-top: 0.75rem;
     border-top: 1px dashed rgba(255, 255, 255, 0.45);
     font-size: 1rem;
+    color: inherit;
+    text-decoration: none;
+}
+.comanda-rodape strong { display: inline-flex; align-items: center; gap: 0.2rem; }
+.comanda-rodape svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 /* ---------- Folha pautada (listas) ---------- */
