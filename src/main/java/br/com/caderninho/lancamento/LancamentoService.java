@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
 import java.util.function.Supplier;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -137,33 +138,64 @@ public class LancamentoService {
      */
     public Pagamento registrarPagamento(Long clienteId, BigDecimal valor, LocalDate data, FormaPagamento forma,
                                         String chaveEnvio, boolean confirmouExcedente) {
+        return registrarPagamento(clienteId, valor, data, forma, chaveEnvio, confirmouExcedente, Set.of());
+    }
+
+    /** Igual ao anterior, dizendo quais vendas (itens) este pagamento quita. Conjunto vazio = mais antigas primeiro. */
+    public Pagamento registrarPagamento(Long clienteId, BigDecimal valor, LocalDate data, FormaPagamento forma,
+                                        String chaveEnvio, boolean confirmouExcedente, Set<Long> vendasQuitadas) {
         BigDecimal valorOk = valorPositivo(valor);
         exigirChave(chaveEnvio);
 
         return semDuplicar(() -> pagamentos.findByChaveEnvio(chaveEnvio).orElse(null), () -> {
             clientes.obter(clienteId);
+            exigirItensDoCliente(clienteId, vendasQuitadas);
             BigDecimal saldoAtual = saldos.resumo(clienteId).saldo();
             if (valorOk.compareTo(saldoAtual) > 0 && !confirmouExcedente) {
                 throw new PagamentoExcedeSaldoException(saldoAtual);
             }
-            Pagamento pagamento = pagamentos.saveAndFlush(new Pagamento(clienteId, valorOk,
-                    data != null ? data : hoje(), forma != null ? forma : FormaPagamento.DINHEIRO, chaveEnvio));
+            Pagamento novo = new Pagamento(clienteId, valorOk,
+                    data != null ? data : hoje(), forma != null ? forma : FormaPagamento.DINHEIRO, chaveEnvio);
+            novo.setVendasQuitadas(vendasQuitadas);
+            Pagamento pagamento = pagamentos.saveAndFlush(novo);
             historico.registrar(PAGAMENTO, pagamento.getId(), HistoricoService.CRIOU, null, pagamento.retrato());
             return pagamento;
         });
     }
 
     public Pagamento editarPagamento(Long id, BigDecimal valor, LocalDate data, FormaPagamento forma) {
+        return transacao.execute(status ->
+                editarPagamento(id, valor, data, forma, Set.copyOf(obterPagamento(id).getVendasQuitadas())));
+    }
+
+    /** Edita o pagamento, inclusive quais itens ele quita. */
+    public Pagamento editarPagamento(Long id, BigDecimal valor, LocalDate data, FormaPagamento forma,
+                                     Set<Long> vendasQuitadas) {
         BigDecimal valorOk = valorPositivo(valor);
         return transacao.execute(status -> {
             Pagamento pagamento = obterPagamento(id);
+            exigirItensDoCliente(pagamento.getClienteId(), vendasQuitadas);
             Map<String, Object> antes = pagamento.retrato();
             pagamento.setValor(valorOk);
             pagamento.setData(data != null ? data : pagamento.getData());
             pagamento.setForma(forma != null ? forma : pagamento.getForma());
+            pagamento.setVendasQuitadas(vendasQuitadas);
             historico.registrar(PAGAMENTO, id, HistoricoService.EDITOU, antes, pagamento.retrato());
             return pagamento;
         });
+    }
+
+    /** Os itens marcados num pagamento têm que ser vendas deste mesmo cliente. */
+    private void exigirItensDoCliente(Long clienteId, Set<Long> vendasQuitadas) {
+        if (vendasQuitadas == null) {
+            return;
+        }
+        for (Long vendaId : vendasQuitadas) {
+            VendaFiado venda = vendas.findById(vendaId).orElse(null);
+            if (venda == null || !venda.getClienteId().equals(clienteId)) {
+                throw new IllegalArgumentException("Item não é deste cliente");
+            }
+        }
     }
 
     public void excluirPagamento(Long id) {

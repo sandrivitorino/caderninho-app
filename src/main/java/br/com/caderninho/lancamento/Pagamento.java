@@ -1,17 +1,25 @@
 package br.com.caderninho.lancamento;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.PrePersist;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
+import org.hibernate.annotations.BatchSize;
 
 /** Um pagamento do cliente. Pode ser parcial. */
 @Entity
@@ -32,6 +40,16 @@ public class Pagamento {
     private String chaveEnvio;
     private Instant criadoEm;
     private Instant excluidoEm;
+
+    /**
+     * Vendas que ela marcou como pagas por este pagamento (ids). Vazio = quita as mais antigas primeiro.
+     * Fica na tabela pagamento_venda.
+     */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "pagamento_venda", joinColumns = @JoinColumn(name = "pagamento_id"))
+    @Column(name = "venda_id")
+    @BatchSize(size = 100)
+    private Set<Long> vendasQuitadas = new HashSet<>();
 
     protected Pagamento() {
     }
@@ -58,6 +76,7 @@ public class Pagamento {
         dados.put("valor", valor);
         dados.put("data", data);
         dados.put("forma", forma);
+        dados.put("vendasQuitadas", vendasQuitadas.stream().sorted().toList());
         return dados;
     }
 
@@ -77,4 +96,12 @@ public class Pagamento {
     public Instant getCriadoEm() { return criadoEm; }
     public Instant getExcluidoEm() { return excluidoEm; }
     public void setExcluidoEm(Instant excluidoEm) { this.excluidoEm = excluidoEm; }
+    public Set<Long> getVendasQuitadas() { return vendasQuitadas; }
+
+    public void setVendasQuitadas(Set<Long> vendas) {
+        this.vendasQuitadas.clear();
+        if (vendas != null) {
+            this.vendasQuitadas.addAll(vendas);
+        }
+    }
 }

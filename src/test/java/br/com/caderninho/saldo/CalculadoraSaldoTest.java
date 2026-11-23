@@ -120,6 +120,53 @@ class CalculadoraSaldoTest {
                 new VendaEmAberto(1L, reais("60.00"), nov(20)));
     }
 
+    /** Caso da Clara: caderno picanha 120 (id 1), Alcatra 55 (id 2, 18/11), linguiça 27,34 (id 3, 20/11). */
+    private static List<VendaFiado> vendasDaClara() {
+        VendaFiado picanha = venda(1, "120.00", nov(20), nov(20));
+        picanha.marcarDoCaderno();
+        return List.of(picanha, venda(2, "55.00", nov(18), nov(20)), venda(3, "27.34", nov(20), nov(20)));
+    }
+
+    private static Pagamento pagamentoDos(String valor, Long... vendas) {
+        Pagamento p = pagamento(valor);
+        p.setVendasQuitadas(java.util.Set.of(vendas));
+        return p;
+    }
+
+    @Test
+    void pagamentoComItensQuitaOsEscolhidos() {
+        ResumoCliente r = CalculadoraSaldo.calcular(vendasDaClara(), List.of(pagamentoDos("147.34", 1L, 3L)), HOJE);
+
+        assertThat(r.saldo()).isEqualTo(reais("55.00"));
+        assertThat(r.emAberto()).containsExactly(new VendaEmAberto(2L, reais("55.00"), nov(20)));
+    }
+
+    @Test
+    void sobraVaiParaOsMaisAntigos() {
+        ResumoCliente r = CalculadoraSaldo.calcular(vendasDaClara(), List.of(pagamentoDos("50.00", 3L)), HOJE);
+
+        // 27,34 quitam a linguiça; os 22,66 que sobram abatem do mais antigo (a picanha do caderno).
+        assertThat(r.emAberto()).containsExactly(
+                new VendaEmAberto(1L, reais("97.34"), nov(20)),
+                new VendaEmAberto(2L, reais("55.00"), nov(20)));
+    }
+
+    @Test
+    void itemExcluidoIgnorado() {
+        ResumoCliente r = CalculadoraSaldo.calcular(vendasDaClara(), List.of(pagamentoDos("30.00", 99L)), HOJE);
+
+        assertThat(r.emAberto()).first().isEqualTo(new VendaEmAberto(1L, reais("90.00"), nov(20)));
+    }
+
+    @Test
+    void pagamentoSemItensContinuaQuitandoOsMaisAntigos() {
+        ResumoCliente r = CalculadoraSaldo.calcular(vendasDaClara(), List.of(pagamento("147.34")), HOJE);
+
+        assertThat(r.emAberto()).containsExactly(
+                new VendaEmAberto(2L, reais("27.66"), nov(20)),
+                new VendaEmAberto(3L, reais("27.34"), nov(20)));
+    }
+
     @Test
     void semNadaTudoZero() {
         ResumoCliente r = CalculadoraSaldo.calcular(List.of(), List.of(), HOJE);

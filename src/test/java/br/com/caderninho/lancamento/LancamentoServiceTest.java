@@ -112,6 +112,48 @@ class LancamentoServiceTest {
     }
 
     @Test
+    void pagamentoGuardaItens() {
+        VendaFiado alcatra = vender("55.00");
+        VendaFiado linguica = vender("27.34");
+
+        Pagamento pagamento = lancamentos.registrarPagamento(maria.getId(), reais("27.34"), COBRANCA,
+                FormaPagamento.PIX, chave(), false, java.util.Set.of(linguica.getId()));
+
+        assertThat(lancamentos.obterPagamento(pagamento.getId()).getVendasQuitadas()).containsExactly(linguica.getId());
+        assertThat(saldos.resumo(maria.getId()).emAberto()).extracting(v -> v.vendaId()).containsExactly(alcatra.getId());
+        assertThat(historico.findAll().stream()
+                .filter(h -> h.getEntidade().equals("Pagamento") && h.getAcao().equals("CRIOU"))
+                .findFirst().orElseThrow().getDepois()).contains("vendasQuitadas");
+    }
+
+    @Test
+    void itemDeOutroClienteFalha() {
+        vender("50.00");
+        var jose = clientes.criar("José", null, null);
+        VendaFiado doJose = lancamentos.registrarVenda(jose.getId(), reais("10"), COMPRA, COBRANCA, null, chave());
+
+        assertThatThrownBy(() -> lancamentos.registrarPagamento(maria.getId(), reais("10"), COBRANCA,
+                FormaPagamento.PIX, chave(), false, java.util.Set.of(doJose.getId())))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Item não é deste cliente");
+    }
+
+    @Test
+    void editarPagamentoTrocaItens() {
+        VendaFiado alcatra = vender("55.00");
+        VendaFiado linguica = vender("27.34");
+        Pagamento pagamento = lancamentos.registrarPagamento(maria.getId(), reais("27.34"), COBRANCA,
+                FormaPagamento.PIX, chave(), false);
+        // Sem itens: quitou parte da Alcatra (mais antiga pelo id).
+        assertThat(saldos.resumo(maria.getId()).emAberto()).hasSize(2);
+
+        lancamentos.editarPagamento(pagamento.getId(), reais("27.34"), COBRANCA, FormaPagamento.PIX,
+                java.util.Set.of(linguica.getId()));
+
+        assertThat(saldos.resumo(maria.getId()).emAberto()).extracting(v -> v.vendaId()).containsExactly(alcatra.getId());
+    }
+
+    @Test
     void pagamentoReenviadoNaoDuplicaNemPedeConfirmacao() {
         vender("50.00");
         String chave = chave();
