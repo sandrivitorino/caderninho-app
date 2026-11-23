@@ -35,6 +35,14 @@ class SegurancaTest {
     }
 
     @Test
+    void telaDeCarregamentoEscondidaNaoCobreOLogin() throws Exception {
+        // O "display: flex" da tela anulava o atributo hidden: uma camada invisível
+        // ficava por cima do formulário e ninguém conseguia digitar.
+        mvc.perform(get("/css/app.css"))
+                .andExpect(content().string(containsString(".tela-carregando[hidden] { display: none; }")));
+    }
+
+    @Test
     void semLoginRedirecionaParaLogin() throws Exception {
         mvc.perform(get("/")).andExpect(status().isFound()).andExpect(redirectedUrl("/login"));
     }

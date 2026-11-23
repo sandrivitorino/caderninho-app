@@ -600,6 +600,8 @@ h2 {
 .tela-carregando { position: fixed; inset: 0; z-index: 50; background: var(--fundo);
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.9rem;
     opacity: 0; transition: opacity .3s ease; }
+/* Sem isto o "display: flex" acima anula o atributo hidden e a tela invisível bloqueia o login. */
+.tela-carregando[hidden] { display: none; }
 .tela-carregando.visivel { opacity: 1; }
 .tela-carregando .nome-acougue { margin: 0.4rem 0 0; }
 .tela-carregando .legenda { margin: 0; color: var(--apagado); }
