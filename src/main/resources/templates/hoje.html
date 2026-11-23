@@ -29,6 +29,7 @@
                     <span class="valor" th:text="${@fmt.dinheiro(linha.valorVencido())}">R$ 100,00</span>
                     <span class="atraso" th:text="${linha.diasAtraso() == 0} ? 'vence hoje'
                             : (${linha.diasAtraso() == 1} ? 'há 1 dia' : |há ${linha.diasAtraso()} dias|)">há 2 dias</span>
+                    <span class="etiqueta combinado" th:if="${linha.combinouHoje()}">combinou pra hoje</span>
                     <span class="etiqueta" th:if="${linha.cobradoEm() != null}"
                           th:text="|cobrado em ${@fmt.diaMes(linha.cobradoEm())}|">cobrado em 19/11</span>
                     <span class="sem-whatsapp" th:unless="${linha.podeCobrar()}">adicione o WhatsApp do cliente</span>
@@ -44,20 +45,16 @@
         </ul>
     </section>
 
-    <section class="pagaram-parte" th:unless="${painel.pagaramParte().isEmpty()}" aria-labelledby="titulo-parte">
-        <h2 id="titulo-parte">Pagaram uma parte</h2>
+    <section class="vao-pagar-depois" th:unless="${painel.vaoPagarDepois().isEmpty()}" aria-labelledby="titulo-depois">
+        <h2 id="titulo-depois">Vão pagar depois</h2>
         <ul class="folha">
-            <li th:each="p : ${painel.pagaramParte()}">
-                <a class="movimento editavel" th:href="@{/clientes/{id}(id=${p.clienteId()})}">
-                    <span class="mov-info">
-                        <span class="titulo" th:text="${p.nome()}">Antônio Carlos</span>
-                        <span class="detalhe" th:text="|cobrar em ${@fmt.diaMes(p.proximaCobranca())}|">cobrar em 05/12</span>
-                    </span>
-                    <span class="valor deve" th:text="|falta ${@fmt.dinheiro(p.falta())}|">falta R$ 52,40</span>
-                    <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-                </a>
-            </li>
+            <!-- Só os 2 que pagam mais cedo ("th:if" no bloco: no <li> o th:replace rodaria antes dele). -->
+            <th:block th:each="l, s : ${painel.vaoPagarDepois()}" th:if="${s.index < 2}">
+                <li th:replace="~{fragmentos :: linhaDepois(${l})}"></li>
+            </th:block>
         </ul>
+        <a class="ver-todos" th:if="${painel.vaoPagarDepois().size() > 2}" th:href="@{/vao-pagar-depois}"
+           th:text="|Ver todos (${painel.vaoPagarDepois().size()}) ›|">Ver todos (4) ›</a>
     </section>
     </div>
 

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Vão pagar depois', ~{::main})}">
+<body>
+<main class="conteudo">
+    <p class="dica">Quem ainda deve e ficou de pagar numa data, do mais próximo para o mais distante.</p>
+    <p class="vazio" th:if="${linhas.isEmpty()}">Ninguém por aqui.</p>
+    <ul class="folha" th:unless="${linhas.isEmpty()}">
+        <th:block th:each="l : ${linhas}">
+            <li th:replace="~{fragmentos :: linhaDepois(${l})}"></li>
+        </th:block>
+    </ul>
+</main>
+</body>
+</html>

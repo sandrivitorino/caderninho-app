@@ -786,3 +786,7 @@ body.publico { padding-bottom: 0; }
 /* ---------- "Já cobrei → como foi?" ---------- */
 .pagina-como-foi form { margin-top: 0.75rem; }
 .pagina-como-foi .combinado { padding-top: 0.5rem; }
+
+/* ---------- "Vão pagar depois" ---------- */
+.ver-todos { display: flex; justify-content: center; align-items: center; min-height: 48px; font-weight: 700; }
+.etiqueta.combinado { color: #7A4A00; background: var(--ambar-claro); }

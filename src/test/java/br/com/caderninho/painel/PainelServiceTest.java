@@ -90,9 +90,54 @@ class PainelServiceTest {
 
         Painel resultado = painel.montar();
 
-        assertThat(resultado.pagaramParte()).containsExactly(
-                new LinhaParcial(antonio.getId(), "Antônio", new BigDecimal("52.40"), dia(12, 5)));
+        assertThat(resultado.vaoPagarDepois()).containsExactly(
+                new LinhaDepois(antonio.getId(), "Antônio", new BigDecimal("52.40"), dia(12, 5),
+                        new BigDecimal("12.50"), null));
         assertThat(resultado.vencidos()).extracting(LinhaVencido::nome).containsExactly("Vera");
+    }
+
+    private Cliente comVendaVencida(String nome) {
+        Cliente c = clientes.criar(nome, null, null);
+        venda(c, "130.00", dia(11, 1), dia(11, 15));
+        return c;
+    }
+
+    @Test
+    void quemCombinouUmaDiaApareceEmVaoPagarDepois() {
+        Cliente ana = comVendaVencida("Ana");
+        lancamentos.remarcarVencidos(ana.getId(), dia(11, 30));
+        clientes.registrarCombinado(ana.getId(), dia(11, 30));
+
+        Painel resultado = painel.montar();
+
+        assertThat(resultado.vencidos()).isEmpty();
+        assertThat(resultado.vaoPagarDepois()).containsExactly(
+                new LinhaDepois(ana.getId(), "Ana", new BigDecimal("130.00"), dia(11, 30), null, dia(11, 30)));
+    }
+
+    @Test
+    void combinadoParaHojeVoltaParaVencidos() {
+        Cliente ana = comVendaVencida("Ana");
+        lancamentos.remarcarVencidos(ana.getId(), dia(11, 20)); // hoje
+        clientes.registrarCombinado(ana.getId(), dia(11, 20));
+
+        Painel resultado = painel.montar();
+
+        assertThat(resultado.vaoPagarDepois()).isEmpty();
+        assertThat(resultado.vencidos()).singleElement()
+                .satisfies(l -> assertThat(l.combinouHoje()).isTrue());
+    }
+
+    @Test
+    void combinadoVencidoVaiParaVencidos() {
+        Cliente ana = comVendaVencida("Ana");
+        clientes.registrarCombinado(ana.getId(), dia(11, 15)); // combinado antigo: já passou
+
+        Painel resultado = painel.montar();
+
+        assertThat(resultado.vaoPagarDepois()).isEmpty();
+        assertThat(resultado.vencidos()).singleElement()
+                .satisfies(l -> assertThat(l.combinouHoje()).isFalse());
     }
 
     @Test

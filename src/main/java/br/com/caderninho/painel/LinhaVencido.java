@@ -10,5 +10,6 @@ public record LinhaVencido(
         BigDecimal valorVencido,
         long diasAtraso,
         boolean podeCobrar,
-        Instant cobradoEm) {
+        Instant cobradoEm,
+        boolean combinouHoje) {
 }

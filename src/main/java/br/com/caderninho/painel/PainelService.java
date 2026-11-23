@@ -66,27 +66,29 @@ public class PainelService {
                         resumo.valorVencido(),
                         ChronoUnit.DAYS.between(resumo.vencimentoMaisAntigo(), hoje),
                         podeCobrar(cliente),
-                        cliente.getCobradoEm()));
+                        cliente.getCobradoEm(),
+                        hoje.equals(cliente.getCombinadoPara())));
             }
         });
         // Quem está atrasado há mais tempo aparece primeiro.
         vencidos.sort(Comparator.comparingLong(LinhaVencido::diasAtraso).reversed()
                 .thenComparing(LinhaVencido::nome));
 
-        return new Painel(dinheiroNaRua, recebidoNoMes, vencidos, pagaramParte(resumos));
+        return new Painel(dinheiroNaRua, recebidoNoMes, vencidos, vaoPagarDepois(resumos, hoje));
     }
 
     /**
-     * Quem já deu algum dinheiro desde que a dívida atual começou e ainda deve, sem nada vencido
-     * (quem tem algo vencido já aparece em "Vencidos").
+     * "Vão pagar depois": quem ainda deve, sem nada vencido, e ficou de pagar numa data —
+     * porque pagou uma parte desde que a dívida atual começou, ou porque combinou um dia (de hoje em diante).
+     * Quem tem algo vencido já aparece em "Vencidos".
      */
-    private List<LinhaParcial> pagaramParte(Map<Cliente, ResumoCliente> resumos) {
+    private List<LinhaDepois> vaoPagarDepois(Map<Cliente, ResumoCliente> resumos, LocalDate hoje) {
         Map<Long, LocalDate> dataCompra = new HashMap<>();
         vendas.findByExcluidoEmIsNull().forEach(v -> dataCompra.put(v.getId(), v.getDataCompra()));
         Map<Long, List<Pagamento>> pagamentosPorCliente = pagamentos.findByExcluidoEmIsNull().stream()
                 .collect(Collectors.groupingBy(Pagamento::getClienteId));
 
-        List<LinhaParcial> linhas = new ArrayList<>();
+        List<LinhaDepois> linhas = new ArrayList<>();
         resumos.forEach((cliente, resumo) -> {
             if (resumo.saldo().signum() <= 0 || resumo.valorVencido().signum() > 0 || resumo.emAberto().isEmpty()) {
                 return;
@@ -96,14 +98,20 @@ public class PainelService {
                     .map(aberto -> dataCompra.get(aberto.vendaId()))
                     .min(Comparator.naturalOrder())
                     .orElseThrow();
-            boolean pagouDesdeEntao = pagamentosPorCliente.getOrDefault(cliente.getId(), List.of()).stream()
-                    .anyMatch(p -> !p.getData().isBefore(inicio));
-            if (pagouDesdeEntao) {
-                linhas.add(new LinhaParcial(cliente.getId(), cliente.getNome(), resumo.saldo(),
-                        resumo.vencimentoMaisAntigo()));
+            BigDecimal pago = pagamentosPorCliente.getOrDefault(cliente.getId(), List.of()).stream()
+                    .filter(p -> !p.getData().isBefore(inicio))
+                    .max(Comparator.comparing(Pagamento::getData)
+                            .thenComparing(Pagamento::getCriadoEm, Comparator.nullsFirst(Comparator.naturalOrder())))
+                    .map(Pagamento::getValor)
+                    .orElse(null);
+            LocalDate combinado = cliente.getCombinadoPara();
+            LocalDate combinadoValido = combinado != null && !combinado.isBefore(hoje) ? combinado : null;
+            if (pago != null || combinadoValido != null) {
+                linhas.add(new LinhaDepois(cliente.getId(), cliente.getNome(), resumo.saldo(),
+                        resumo.vencimentoMaisAntigo(), pago, combinadoValido));
             }
         });
-        linhas.sort(Comparator.comparing(LinhaParcial::proximaCobranca).thenComparing(LinhaParcial::nome));
+        linhas.sort(Comparator.comparing(LinhaDepois::proximaCobranca).thenComparing(LinhaDepois::nome));
         return linhas;
     }
 

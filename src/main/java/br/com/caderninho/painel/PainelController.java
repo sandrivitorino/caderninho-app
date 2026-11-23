@@ -26,4 +26,11 @@ public class PainelController {
         model.addAttribute("mes", LocalDate.now(relogio).getMonth().getDisplayName(TextStyle.FULL, Locale.of("pt", "BR")));
         return "hoje";
     }
+
+    /** "Ver todos" de "Vão pagar depois": a lista inteira. */
+    @GetMapping("/vao-pagar-depois")
+    public String vaoPagarDepois(Model model) {
+        model.addAttribute("linhas", painel.montar().vaoPagarDepois());
+        return "vao-pagar-depois";
+    }
 }

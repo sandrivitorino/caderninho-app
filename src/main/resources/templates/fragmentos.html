@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Uma linha de "Vão pagar depois" (tela Hoje e lista completa). -->
+<li th:fragment="linhaDepois(l)">
+    <a class="movimento editavel" th:href="@{/clientes/{id}(id=${l.clienteId()})}">
+        <span class="mov-info">
+            <span class="titulo" th:text="${l.nome()}">Ana Paula</span>
+            <span class="detalhe" th:if="${l.pago() != null}"
+                  th:text="|pagou ${@fmt.dinheiro(l.pago())} · resto dia ${@fmt.diaMes(l.proximaCobranca())}|">pagou R$ 80,00 · resto dia 28/11</span>
+            <span class="detalhe" th:if="${l.pago() == null}"
+                  th:text="|combinou pra ${@fmt.diaMes(l.combinadoPara())}|">combinou pra 30/11</span>
+        </span>
+        <span class="valor deve" th:text="${@fmt.dinheiro(l.falta())}">R$ 130,00</span>
+        <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+</li>
+</body>
+</html>
