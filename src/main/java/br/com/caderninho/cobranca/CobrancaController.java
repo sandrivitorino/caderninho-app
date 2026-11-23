@@ -5,18 +5,24 @@ import br.com.caderninho.cliente.ClienteService;
 import br.com.caderninho.configuracao.Configuracao;
 import br.com.caderninho.configuracao.ConfiguracaoService;
 import br.com.caderninho.extrato.LinkExtrato;
-import br.com.caderninho.saldo.ResumoCliente;
-import br.com.caderninho.saldo.SaldoService;
+import br.com.caderninho.lancamento.LancamentoController;
 import br.com.caderninho.lancamento.LancamentoService;
 import br.com.caderninho.lancamento.Pagamento;
 import br.com.caderninho.lancamento.VendaFiado;
+import br.com.caderninho.saldo.ResumoCliente;
+import br.com.caderninho.saldo.SaldoService;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.format.annotation.DateTimeFormat.ISO;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -29,6 +35,8 @@ import org.springframework.web.servlet.view.RedirectView;
  */
 @Controller
 public class CobrancaController {
+
+    private static final DateTimeFormatter DIA_MES = DateTimeFormatter.ofPattern("dd/MM");
 
     private final ClienteService clientes;
     private final SaldoService saldos;
@@ -94,9 +102,60 @@ public class CobrancaController {
                                  RedirectAttributes redirect) {
         clientes.marcarCobrado(id);
         redirect.addFlashAttribute("aviso", "Marcado como cobrado hoje ✔");
-        // Só aceita voltar para uma página do próprio app ("/..."), nunca para outro site ("//site.com").
-        boolean voltarValido = voltar != null && voltar.startsWith("/") && !voltar.startsWith("//");
-        return new RedirectView(voltarValido ? voltar : "/clientes/" + id, true);
+        return new RedirectView(voltarSeguro(voltar, id), true);
+    }
+
+    // ---------- "Já cobrei → como foi?" ----------
+
+    /** Depois de cobrar pessoalmente: "E aí, como foi?" (pagou / vai pagar outro dia / ainda não respondeu). */
+    @GetMapping("/clientes/{id}/como-foi")
+    public String comoFoi(@PathVariable Long id, @RequestParam(required = false) String voltar, Model model) {
+        prepararComoFoi(model, clientes.obter(id), voltar, null);
+        return "cobranca/como-foi";
+    }
+
+    /** "Pagou": marca a cobrança e abre o pagamento já com o cliente. */
+    @PostMapping("/clientes/{id}/como-foi/pagou")
+    public String comoFoiPagou(@PathVariable Long id) {
+        clientes.marcarCobrado(id);
+        return "redirect:/pagamentos/novo?clienteId=" + id;
+    }
+
+    /** "Vai pagar outro dia": remarca o que está vencido para o dia combinado e guarda o combinado. */
+    @PostMapping("/clientes/{id}/combinado")
+    public Object combinado(@PathVariable Long id,
+                            @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate atalho,
+                            @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate novaData,
+                            @RequestParam(required = false) String voltar,
+                            Model model, RedirectAttributes redirect) {
+        LocalDate data = atalho != null ? atalho : novaData;
+        try {
+            if (data == null) {
+                throw new IllegalArgumentException("Escolha o dia que ele vai pagar");
+            }
+            lancamentos.remarcarVencidos(id, data); // recusa data no passado
+            clientes.registrarCombinado(id, data);
+        } catch (IllegalArgumentException erro) {
+            prepararComoFoi(model, clientes.obter(id), voltar, erro.getMessage());
+            return "cobranca/como-foi";
+        }
+        redirect.addFlashAttribute("aviso", "Combinado pra " + DIA_MES.format(data) + " ✔");
+        return new RedirectView(voltarSeguro(voltar, id), true);
+    }
+
+    private void prepararComoFoi(Model model, Cliente cliente, String voltar, String erro) {
+        model.addAttribute("cliente", cliente);
+        model.addAttribute("resumo", saldos.resumo(cliente.getId()));
+        model.addAttribute("atalhos", LancamentoController.atalhos(LocalDate.now(relogio)));
+        model.addAttribute("hoje", LocalDate.now(relogio));
+        model.addAttribute("voltar", voltarSeguro(voltar, cliente.getId()));
+        model.addAttribute("erro", erro);
+    }
+
+    /** Só aceita voltar para uma página do próprio app ("/..."), nunca para outro site ("//site.com"). */
+    private static String voltarSeguro(String voltar, Long clienteId) {
+        boolean valido = voltar != null && voltar.startsWith("/") && !voltar.startsWith("//");
+        return valido ? voltar : "/clientes/" + clienteId;
     }
 
     private static RedirectView voltarComAviso(Long id, String aviso, RedirectAttributes redirect) {

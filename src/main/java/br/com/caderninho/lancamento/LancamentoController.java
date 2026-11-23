@@ -146,7 +146,7 @@ public class LancamentoController {
     }
 
     /** "Em 7 dias", e o próximo dia 5 e dia 10 depois de hoje. */
-    static List<Atalho> atalhos(LocalDate hoje) {
+    public static List<Atalho> atalhos(LocalDate hoje) {
         return List.of(
                 new Atalho("Em 7 dias", hoje.plusDays(7)),
                 new Atalho("Dia 5", proximoDia(hoje, 5)),

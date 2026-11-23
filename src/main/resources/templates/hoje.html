@@ -38,10 +38,7 @@
                         <button type="submit" class="botao whatsapp" th:if="${linha.podeCobrar()}">Cobrar</button>
                         <button type="button" class="botao whatsapp" disabled th:unless="${linha.podeCobrar()}">Cobrar</button>
                     </form>
-                    <form method="post" th:action="@{/clientes/{id}/ja-cobrei(id=${linha.clienteId()})}">
-                        <input type="hidden" name="voltar" value="/">
-                        <button type="submit" class="botao-texto">Já cobrei</button>
-                    </form>
+                    <a class="botao-texto" th:href="@{/clientes/{id}/como-foi(id=${linha.clienteId()},voltar='/')}">Já cobrei</a>
                 </div>
             </li>
         </ul>

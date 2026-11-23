@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Já cobrei', ~{::main})}">
+<body>
+<main class="conteudo pagina-como-foi">
+    <p class="cliente-escolhido">
+        Cobrança de <strong th:text="${cliente.nome}">Ana Paula</strong>
+    </p>
+    <p class="destaque-faltando">
+        <span th:text="|Deve ${@fmt.dinheiro(resumo.saldo())}|">Deve R$ 130,00</span>
+        <span class="atraso" th:if="${resumo.valorVencido().signum() > 0}"
+              th:text="|(venceu ${@fmt.diaMes(resumo.vencimentoMaisAntigo())})|">(venceu 15/11)</span>
+    </p>
+    <p class="aviso erro" th:if="${erro}" th:text="${erro}">Erro</p>
+
+    <h2>E aí, como foi?</h2>
+
+    <form method="post" th:action="@{/clientes/{id}/como-foi/pagou(id=${cliente.id})}">
+        <button type="submit" class="botao principal largo">Pagou</button>
+    </form>
+
+    <form method="post" class="formulario combinado" th:action="@{/clientes/{id}/combinado(id=${cliente.id})}">
+        <input type="hidden" name="voltar" th:value="${voltar}">
+        <!-- Botão invisível: o Enter do teclado salva a data digitada, em vez de escolher um atalho. -->
+        <button type="submit" class="padrao-oculto" tabindex="-1" aria-hidden="true">Salvar</button>
+        <fieldset class="grupo">
+            <legend>Vai pagar outro dia</legend>
+            <p class="dica">Combinou pagar em:</p>
+            <div class="atalhos">
+                <button type="submit" name="atalho" class="botao" th:each="a : ${atalhos}" th:value="${a.data()}">
+                    <span th:text="${a.rotulo()}">Em 7 dias</span>
+                    <small th:text="${@fmt.diaMes(a.data())}">27/11</small>
+                </button>
+            </div>
+            <label for="novaData">Ou escolha a data</label>
+            <input id="novaData" name="novaData" type="date" th:min="${hoje}">
+            <button type="submit" class="botao">Salvar o combinado</button>
+        </fieldset>
+    </form>
+
+    <form method="post" th:action="@{/clientes/{id}/ja-cobrei(id=${cliente.id})}">
+        <input type="hidden" name="voltar" th:value="${voltar}">
+        <button type="submit" class="botao largo">Ainda não respondeu</button>
+    </form>
+</main>
+</body>
+</html>

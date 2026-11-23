@@ -78,11 +78,68 @@ class CobrancaControllerTest {
         Cliente lucia = clientes.criar("Lúcia", null, null);
         venda(lucia, "42.00", LocalDate.of(2026, 11, 18));
 
+        // "Já cobrei" agora abre a pergunta "como foi?".
         mvc.perform(get("/clientes/" + lucia.getId()))
-                .andExpect(content().string(containsString("/clientes/" + lucia.getId() + "/ja-cobrei")))
+                .andExpect(content().string(containsString("/clientes/" + lucia.getId() + "/como-foi")))
                 .andExpect(content().string(containsString("Já cobrei")));
         mvc.perform(get("/"))
-                .andExpect(content().string(containsString("/clientes/" + lucia.getId() + "/ja-cobrei")));
+                .andExpect(content().string(containsString("/clientes/" + lucia.getId() + "/como-foi?voltar=/")));
+    }
+
+    @Test
+    void comoFoiMostraAsOpcoes() throws Exception {
+        Cliente ana = clientes.criar("Ana Paula", null, null);
+        venda(ana, "130.00", LocalDate.of(2026, 11, 15));
+
+        mvc.perform(get("/clientes/" + ana.getId() + "/como-foi"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("E aí, como foi?")))
+                .andExpect(content().string(containsString("Pagou")))
+                .andExpect(content().string(containsString("Vai pagar outro dia")))
+                .andExpect(content().string(containsString("Ainda não respondeu")))
+                .andExpect(content().string(containsString("value=\"2026-11-27\"")))
+                .andExpect(content().string(containsString("R$ 130,00")));
+    }
+
+    @Test
+    void comoFoiPagouMarcaEAbrePagamento() throws Exception {
+        Cliente ana = clientes.criar("Ana Paula", null, null);
+        venda(ana, "130.00", LocalDate.of(2026, 11, 15));
+
+        mvc.perform(post("/clientes/" + ana.getId() + "/como-foi/pagou").with(csrf()))
+                .andExpect(redirectedUrl("/pagamentos/novo?clienteId=" + ana.getId()));
+        assertThat(clientes.obter(ana.getId()).getCobradoEm()).isEqualTo(RelogioFixo.AGORA);
+    }
+
+    @Test
+    void combinadoRemarcaOVencidoEGuardaAData() throws Exception {
+        Cliente ana = clientes.criar("Ana Paula", null, null);
+        var vencida = lancamentos.registrarVenda(ana.getId(), new BigDecimal("130.00"), LocalDate.of(2026, 11, 1),
+                LocalDate.of(2026, 11, 15), "picanha", UUID.randomUUID().toString());
+        var futura = lancamentos.registrarVenda(ana.getId(), new BigDecimal("50.00"), LocalDate.of(2026, 11, 19),
+                LocalDate.of(2026, 12, 5), "linguiça", UUID.randomUUID().toString());
+
+        mvc.perform(post("/clientes/" + ana.getId() + "/combinado").with(csrf())
+                        .param("atalho", "2026-11-30").param("voltar", "/"))
+                .andExpect(redirectedUrl("/"))
+                .andExpect(flash().attribute("aviso", "Combinado pra 30/11 ✔"));
+
+        Cliente depois = clientes.obter(ana.getId());
+        assertThat(depois.getCombinadoPara()).isEqualTo(LocalDate.of(2026, 11, 30));
+        assertThat(depois.getCobradoEm()).isEqualTo(RelogioFixo.AGORA);
+        assertThat(lancamentos.obterVenda(vencida.getId()).getDataCobranca()).isEqualTo(LocalDate.of(2026, 11, 30));
+        assertThat(lancamentos.obterVenda(futura.getId()).getDataCobranca()).isEqualTo(LocalDate.of(2026, 12, 5));
+    }
+
+    @Test
+    void combinadoComDataPassadaMostraErro() throws Exception {
+        Cliente ana = clientes.criar("Ana Paula", null, null);
+        venda(ana, "130.00", LocalDate.of(2026, 11, 15));
+
+        mvc.perform(post("/clientes/" + ana.getId() + "/combinado").with(csrf()).param("novaData", "2026-11-01"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Escolha uma data de hoje em diante")));
+        assertThat(clientes.obter(ana.getId()).getCombinadoPara()).isNull();
     }
 
     @Test

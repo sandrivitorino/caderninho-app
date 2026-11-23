@@ -5,6 +5,7 @@ import br.com.caderninho.comum.Texto;
 import br.com.caderninho.extrato.TokenExtrato;
 import br.com.caderninho.historico.HistoricoService;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -70,6 +71,15 @@ public class ClienteService {
     /** Guarda quando ela tocou em "Cobrar", para não cobrar a mesma pessoa duas vezes no dia. */
     public void marcarCobrado(Long id) {
         obter(id).setCobradoEm(relogio.instant());
+    }
+
+    /** "Já cobrei → Vai pagar outro dia": marca a cobrança de hoje e guarda o dia combinado (com histórico). */
+    public void registrarCombinado(Long id, LocalDate data) {
+        Cliente cliente = obter(id);
+        Map<String, Object> antes = cliente.retrato();
+        cliente.setCobradoEm(relogio.instant());
+        cliente.setCombinadoPara(data);
+        historico.registrar(ENTIDADE, id, HistoricoService.EDITOU, antes, cliente.retrato());
     }
 
     /** Busca por parte do nome, sem diferenciar acento nem maiúscula. Termo vazio lista todos. */

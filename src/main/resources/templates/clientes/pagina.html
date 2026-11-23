@@ -28,10 +28,8 @@
             <button type="submit" class="botao whatsapp" th:if="${temWhatsApp and resumo.saldo().signum() > 0}">Cobrar</button>
             <button type="button" class="botao whatsapp" disabled th:unless="${temWhatsApp and resumo.saldo().signum() > 0}">Cobrar</button>
         </form>
-        <form method="post" th:if="${resumo.saldo().signum() > 0}"
-              th:action="@{/clientes/{id}/ja-cobrei(id=${cliente.id})}">
-            <button type="submit" class="botao">Já cobrei</button>
-        </form>
+        <a class="botao" th:if="${resumo.saldo().signum() > 0}"
+           th:href="@{/clientes/{id}/como-foi(id=${cliente.id})}">Já cobrei</a>
         <a class="botao editar-cliente" th:href="@{/clientes/{id}/editar(id=${cliente.id})}">Editar</a>
     </div>
     <p class="dica" th:unless="${temWhatsApp}">

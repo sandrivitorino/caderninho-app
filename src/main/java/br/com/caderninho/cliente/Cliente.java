@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -29,6 +30,9 @@ public class Cliente {
     private String observacao;
     private String tokenExtrato;
     private Instant cobradoEm;
+
+    /** Dia que o cliente combinou pagar ("Já cobrei → Vai pagar outro dia"). */
+    private LocalDate combinadoPara;
     private Instant criadoEm;
     private Instant excluidoEm;
 
@@ -58,6 +62,7 @@ public class Cliente {
         dados.put("nome", nome);
         dados.put("telefone", telefone);
         dados.put("observacao", observacao);
+        dados.put("combinadoPara", combinadoPara);
         return dados;
     }
 
@@ -77,6 +82,8 @@ public class Cliente {
     public void setTokenExtrato(String tokenExtrato) { this.tokenExtrato = tokenExtrato; }
     public Instant getCobradoEm() { return cobradoEm; }
     public void setCobradoEm(Instant cobradoEm) { this.cobradoEm = cobradoEm; }
+    public LocalDate getCombinadoPara() { return combinadoPara; }
+    public void setCombinadoPara(LocalDate combinadoPara) { this.combinadoPara = combinadoPara; }
     public Instant getCriadoEm() { return criadoEm; }
     public Instant getExcluidoEm() { return excluidoEm; }
     public void setExcluidoEm(Instant excluidoEm) { this.excluidoEm = excluidoEm; }

@@ -765,6 +765,9 @@ body.publico { padding-bottom: 0; }
 .acoes-cobrar form { margin: 0; display: flex; }
 .acoes-cobrar .botao { width: 100%; }
 .botao-texto {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     min-height: 40px;
     width: 100%;
     padding: 0 0.5rem;
@@ -779,3 +782,7 @@ body.publico { padding-bottom: 0; }
 }
 .botoes-grade .editar-cliente:nth-child(odd) { grid-column: 1 / -1; }
 .aviso-hoje { grid-column: 1 / -1; }
+
+/* ---------- "Já cobrei → como foi?" ---------- */
+.pagina-como-foi form { margin-top: 0.75rem; }
+.pagina-como-foi .combinado { padding-top: 0.5rem; }
