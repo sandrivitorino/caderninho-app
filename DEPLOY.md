@@ -32,6 +32,8 @@ Todas são **obrigatórias** no perfil `prod`. Se faltar alguma, a aplicação n
 | `VAPID_PRIVATE_KEY` | Chave privada das notificações (**segredo**) | ver abaixo |
 | `VAPID_SUBJECT` | Seu contato, exigido pelo protocolo de push | `mailto:seu-email@exemplo.com` |
 
+> **Atenção ao `DATABASE_URL`:** muitas hospedagens (Render, Railway, Heroku) mostram o endereço do banco no formato `postgres://usuario:senha@host:5432/banco`. Esse formato **não funciona** aqui: monte o endereço JDBC `jdbc:postgresql://host:5432/banco` e coloque o usuário e a senha em `DATABASE_USERNAME` e `DATABASE_PASSWORD`. Se o `DATABASE_URL` faltar ou estiver no formato errado, o erro no log é `'url' must start with "jdbc"`.
+
 Se você trocar `CADERNINHO_REMEMBER_KEY`, todos os celulares precisam fazer login de novo.
 
 ### Gerar as chaves VAPID (uma vez só)
