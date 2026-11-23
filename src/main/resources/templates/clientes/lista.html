@@ -2,7 +2,7 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: pagina(${para} == null ? 'Clientes' : 'Escolha o cliente', ~{::main})}">
 <body>
-<main class="conteudo">
+<main class="conteudo com-acoes-fixas">
     <form method="get" th:action="@{/clientes}" class="busca">
         <input type="hidden" name="para" th:if="${para}" th:value="${para}">
         <input type="search" name="q" th:value="${q}" placeholder="Buscar pelo nome" aria-label="Buscar pelo nome"
@@ -22,7 +22,10 @@
         </li>
     </ul>
 
-    <a class="botao principal largo" th:href="@{/clientes/novo}">+ Novo cliente</a>
+    <!-- Fica preso embaixo, acima do menu: não precisa rolar a lista para cadastrar. -->
+    <div class="acoes-fixas">
+        <a class="botao principal" th:href="@{/clientes/novo}">+ Novo cliente</a>
+    </div>
 </main>
 </body>
 </html>

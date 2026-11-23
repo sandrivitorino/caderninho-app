@@ -794,3 +794,19 @@ body.publico { padding-bottom: 0; }
 /* ---------- "Você enviou?" ---------- */
 .pagina-confirmar-envio form { margin-top: 1rem; }
 .pagina-confirmar-envio .abrir-de-novo { margin-top: 0.75rem; }
+
+/* ---------- Telas com botão fixo embaixo (lista de clientes) ---------- */
+.conteudo.com-acoes-fixas { padding-bottom: 6.5rem; }
+@media (min-width: 900px) {
+    /* No computador, fica preso na base da coluna de conteúdo enquanto a lista rola. */
+    .com-acoes-fixas .acoes-fixas {
+        position: sticky;
+        bottom: 0;
+        flex-direction: row;
+        justify-content: flex-end;
+        padding: 0.75rem 0;
+        background: rgba(242, 242, 244, 0.94);
+    }
+    .com-acoes-fixas .acoes-fixas .botao { flex: 0 0 auto; padding: 0.5rem 2rem; }
+    .conteudo.com-acoes-fixas { padding-bottom: 1rem; }
+}

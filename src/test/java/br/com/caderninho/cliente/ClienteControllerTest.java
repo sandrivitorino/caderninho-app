@@ -161,6 +161,14 @@ class ClienteControllerTest {
     }
 
     @Test
+    void novoClienteFicaFixoNaTela() throws Exception {
+        // O botão fica preso embaixo (acima do menu), sem precisar rolar a lista.
+        mvc.perform(get("/clientes"))
+                .andExpect(content().string(containsString(
+                        "<div class=\"acoes-fixas\">\n        <a class=\"botao principal\" href=\"/clientes/novo\">+ Novo cliente</a>")));
+    }
+
+    @Test
     void escolherClienteParaVendaLevaAoFormulario() throws Exception {
         Cliente joana = clientes.criar("Joana", null, null);
 
