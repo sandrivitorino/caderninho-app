@@ -666,3 +666,20 @@ body.publico { padding-bottom: 0; }
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }
 }
+
+/* ---------- Itens que o pagamento quita ---------- */
+.grupo legend .opcional { font-weight: 400; color: var(--apagado); }
+.item-pagavel {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 52px;
+    padding: 0.35rem 0.6rem;
+    border: 2px solid var(--linha);
+    border-radius: var(--raio-campo);
+    cursor: pointer;
+}
+.item-pagavel input { width: 1.35rem; height: 1.35rem; flex-shrink: 0; accent-color: var(--bordo); }
+.item-pagavel .titulo { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.item-pagavel .valor { font-weight: 800; }
+.item-pagavel:has(input:checked) { border-color: var(--bordo); background: var(--bordo-claro); }

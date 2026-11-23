@@ -73,7 +73,13 @@
     return dinheiro(digitos(inteiro) + (digitos(centavos) + '00').slice(0, 2));
   }
 
-  const Mascaras = { telefone, telefoneFinal, dinheiro, dinheiroColado };
+  /** Soma valores já formatados ("27,34" + "120,00" -> "147,34"), sem erro de arredondamento (conta em centavos). */
+  function somar(valores) {
+    const centavos = valores.reduce((total, v) => total + Number(digitos(v) || '0'), 0);
+    return centavos === 0 ? '' : dinheiro(String(centavos));
+  }
+
+  const Mascaras = { telefone, telefoneFinal, dinheiro, dinheiroColado, somar };
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = Mascaras; // nos testes (Node)

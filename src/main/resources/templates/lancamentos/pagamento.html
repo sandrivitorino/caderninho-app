@@ -18,6 +18,18 @@
         <label for="valor">Valor pago (R$)</label>
         <input id="valor" name="valor" data-mascara="dinheiro" th:value="${valor}" inputmode="decimal" autocomplete="off" placeholder="0,00">
 
+        <fieldset class="grupo itens-pagamento" th:unless="${itens.isEmpty()}">
+            <legend>O que ele está pagando? <span class="opcional">(opcional)</span></legend>
+            <p class="dica">Marque os itens e o valor se preenche. Sem marcar nada, quita os mais antigos primeiro.</p>
+            <label class="item-pagavel" th:each="i : ${itens}">
+                <input type="checkbox" name="vendas" th:value="${i.vendaId()}" th:checked="${i.marcado()}"
+                       th:attr="data-valor=${i.restante()}">
+                <span class="titulo" th:text="${i.titulo()}">21/11 linguiça</span>
+                <span class="valor" th:text="|R$ ${i.restante()}|">R$ 27,34</span>
+            </label>
+        </fieldset>
+        <script th:unless="${itens.isEmpty()}" th:src="@{/js/itens-pagamento.js}" defer></script>
+
         <fieldset class="grupo">
             <legend>Como pagou?</legend>
             <div class="opcoes">

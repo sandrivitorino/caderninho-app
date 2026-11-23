@@ -15,6 +15,7 @@
         <input type="hidden" name="data" th:if="${data}" th:value="${data}">
         <input type="hidden" name="forma" th:value="${forma}">
         <input type="hidden" name="chaveEnvio" th:value="${chaveEnvio}">
+        <input type="hidden" name="vendas" th:each="v : ${vendas}" th:value="${v}">
         <input type="hidden" name="confirmouExcedente" value="true">
         <button type="submit" class="botao principal">Registrar mesmo assim</button>
     </form>

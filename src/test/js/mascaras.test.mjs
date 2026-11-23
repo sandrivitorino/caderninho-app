@@ -78,3 +78,9 @@ test('dinheiro colado: entende "85", "85,5" e "85.50" como reais', () => {
   assert.equal(M.dinheiroColado('R$ 1.230,00'), '1.230,00');
   assert.equal(M.dinheiroColado('1.230'), '1.230,00');
 });
+
+test('soma dos itens marcados no pagamento', () => {
+  assert.equal(M.somar(['27,34', '120,00']), '147,34');
+  assert.equal(M.somar(['1.200,00', '0,50']), '1.200,50');
+  assert.equal(M.somar([]), '');
+});

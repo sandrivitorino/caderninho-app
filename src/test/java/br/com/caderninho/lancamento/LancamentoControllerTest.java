@@ -177,6 +177,71 @@ class LancamentoControllerTest {
                 .andExpect(content().string(containsString("value=\"85,50\"")));
     }
 
+    private VendaFiado vender(String valor, String descricao) {
+        return lancamentos.registrarVenda(maria.getId(), new BigDecimal(valor), LocalDate.of(2026, 11, 10),
+                LocalDate.of(2026, 11, 17), descricao, UUID.randomUUID().toString());
+    }
+
+    @Test
+    void formularioPagamentoListaItensEmAberto() throws Exception {
+        VendaFiado linguica = vender("27.34", "linguiça");
+
+        mvc.perform(get("/pagamentos/novo").param("clienteId", maria.getId().toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("name=\"vendas\" value=\"" + linguica.getId() + "\"")))
+                .andExpect(content().string(containsString("data-valor=\"27,34\"")))
+                .andExpect(content().string(containsString("linguiça")));
+    }
+
+    @Test
+    void pagamentoComItensQuitaOsEscolhidos() throws Exception {
+        VendaFiado alcatra = vender("55.00", "Alcatra 3kg");
+        VendaFiado linguica = vender("27.34", "linguiça");
+
+        mvc.perform(post("/pagamentos").with(csrf())
+                        .param("clienteId", maria.getId().toString())
+                        .param("valor", "27,34")
+                        .param("forma", "PIX")
+                        .param("vendas", linguica.getId().toString())
+                        .param("chaveEnvio", UUID.randomUUID().toString()))
+                .andExpect(redirectedUrl("/clientes/" + maria.getId()));
+
+        assertThat(saldos.resumo(maria.getId()).emAberto()).extracting(v -> v.vendaId()).containsExactly(alcatra.getId());
+    }
+
+    @Test
+    void editarPagamentoMostraItensMarcados() throws Exception {
+        vender("55.00", "Alcatra 3kg");
+        VendaFiado linguica = vender("27.34", "linguiça");
+        Pagamento pagamento = lancamentos.registrarPagamento(maria.getId(), new BigDecimal("27.34"),
+                LocalDate.of(2026, 11, 18), FormaPagamento.PIX, UUID.randomUUID().toString(), false,
+                java.util.Set.of(linguica.getId()));
+
+        // Mesmo quitada por este pagamento, a linguiça aparece (marcada) para ela poder desmarcar.
+        mvc.perform(get("/pagamentos/" + pagamento.getId() + "/editar"))
+                .andExpect(content().string(containsString(
+                        "name=\"vendas\" value=\"" + linguica.getId() + "\" data-valor=\"27,34\" checked=\"checked\"")));
+
+        mvc.perform(post("/pagamentos/" + pagamento.getId()).with(csrf())
+                        .param("valor", "27,34").param("data", "2026-11-18").param("forma", "PIX"))
+                .andExpect(redirectedUrl("/clientes/" + maria.getId()));
+        assertThat(lancamentos.obterPagamento(pagamento.getId()).getVendasQuitadas()).isEmpty();
+    }
+
+    @Test
+    void confirmacaoDeExcedenteLevaOsItens() throws Exception {
+        VendaFiado linguica = vender("27.34", "linguiça");
+
+        mvc.perform(post("/pagamentos").with(csrf())
+                        .param("clienteId", maria.getId().toString())
+                        .param("valor", "50")
+                        .param("vendas", linguica.getId().toString())
+                        .param("chaveEnvio", UUID.randomUUID().toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(
+                        "name=\"vendas\" value=\"" + linguica.getId() + "\"")));
+    }
+
     @Test
     void editarVenda() throws Exception {
         VendaFiado venda = vender("100.00");

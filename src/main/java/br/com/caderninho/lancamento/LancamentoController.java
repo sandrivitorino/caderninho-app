@@ -8,7 +8,15 @@ import br.com.caderninho.saldo.SaldoService;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
+import br.com.caderninho.saldo.ResumoCliente;
+import br.com.caderninho.saldo.VendaEmAberto;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -30,6 +38,7 @@ public class LancamentoController {
 
     private static final String TELA_VENDA = "lancamentos/venda";
     private static final String TELA_PAGAMENTO = "lancamentos/pagamento";
+    private static final DateTimeFormatter DIA_MES = DateTimeFormatter.ofPattern("dd/MM");
 
     private final LancamentoService lancamentos;
     private final ClienteService clientes;
@@ -42,6 +51,10 @@ public class LancamentoController {
         this.clientes = clientes;
         this.saldos = saldos;
         this.relogio = relogio;
+    }
+
+    /** Um item que o pagamento pode quitar: "21/11 linguiça", R$ 27,34 em aberto. */
+    public record ItemPagavel(Long vendaId, String titulo, String restante, boolean marcado) {
     }
 
     /** Botão de data pronta: "Em 7 dias", "Dia 5", "Dia 10". */
@@ -164,7 +177,7 @@ public class LancamentoController {
         // Sugere o saldo inteiro; ela muda se o pagamento for parcial.
         String sugerido = saldo.signum() > 0 ? Dinheiro.numero(saldo) : "";
         prepararPagamento(model, cliente, null, sugerido, hoje(), FormaPagamento.DINHEIRO,
-                UUID.randomUUID().toString(), null);
+                UUID.randomUUID().toString(), Set.of(), null);
         return TELA_PAGAMENTO;
     }
 
@@ -175,17 +188,19 @@ public class LancamentoController {
                                  @RequestParam(defaultValue = "DINHEIRO") FormaPagamento forma,
                                  @RequestParam String chaveEnvio,
                                  @RequestParam(defaultValue = "false") boolean confirmouExcedente,
+                                 @RequestParam(required = false) Set<Long> vendas,
                                  Model model) {
         Cliente cliente = clienteAtivo(clienteId);
+        Set<Long> itens = vendas == null ? Set.of() : vendas;
         BigDecimal valorOk;
         try {
             valorOk = ValorParser.parse(valor);
         } catch (IllegalArgumentException erro) {
-            prepararPagamento(model, cliente, null, valor, data, forma, chaveEnvio, erro.getMessage());
+            prepararPagamento(model, cliente, null, valor, data, forma, chaveEnvio, itens, erro.getMessage());
             return TELA_PAGAMENTO;
         }
         try {
-            lancamentos.registrarPagamento(clienteId, valorOk, data, forma, chaveEnvio, confirmouExcedente);
+            lancamentos.registrarPagamento(clienteId, valorOk, data, forma, chaveEnvio, confirmouExcedente, itens);
             return "redirect:/clientes/" + clienteId;
         } catch (PagamentoExcedeSaldoException excede) {
             model.addAttribute("cliente", cliente);
@@ -194,6 +209,7 @@ public class LancamentoController {
             model.addAttribute("data", data);
             model.addAttribute("forma", forma);
             model.addAttribute("chaveEnvio", chaveEnvio);
+            model.addAttribute("vendas", itens);
             return "lancamentos/confirmar-excedente";
         }
     }
@@ -202,7 +218,7 @@ public class LancamentoController {
     public String editarPagamentoFormulario(@PathVariable Long id, Model model) {
         Pagamento p = pagamentoAtivo(id);
         prepararPagamento(model, clientes.obter(p.getClienteId()), id, Dinheiro.numero(p.getValor()), p.getData(),
-                p.getForma(), null, null);
+                p.getForma(), null, p.getVendasQuitadas(), null);
         return TELA_PAGAMENTO;
     }
 
@@ -211,14 +227,16 @@ public class LancamentoController {
                                   @RequestParam(defaultValue = "") String valor,
                                   @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate data,
                                   @RequestParam(defaultValue = "DINHEIRO") FormaPagamento forma,
+                                  @RequestParam(required = false) Set<Long> vendas,
                                   Model model) {
         Pagamento pagamento = pagamentoAtivo(id);
+        Set<Long> itens = vendas == null ? Set.of() : vendas;
         try {
-            lancamentos.editarPagamento(id, ValorParser.parse(valor), data, forma);
+            lancamentos.editarPagamento(id, ValorParser.parse(valor), data, forma, itens);
             return "redirect:/clientes/" + pagamento.getClienteId();
         } catch (IllegalArgumentException erro) {
             prepararPagamento(model, clientes.obter(pagamento.getClienteId()), id, valor, data, forma, null,
-                    erro.getMessage());
+                    itens, erro.getMessage());
             return TELA_PAGAMENTO;
         }
     }
@@ -231,7 +249,8 @@ public class LancamentoController {
     }
 
     private void prepararPagamento(Model model, Cliente cliente, Long pagamentoId, String valor, LocalDate data,
-                                   FormaPagamento forma, String chaveEnvio, String erro) {
+                                   FormaPagamento forma, String chaveEnvio, Set<Long> marcados, String erro) {
+        model.addAttribute("itens", itensPagaveis(cliente.getId(), pagamentoId, marcados));
         model.addAttribute("cliente", cliente);
         model.addAttribute("pagamentoId", pagamentoId);
         model.addAttribute("saldo", saldos.resumo(cliente.getId()).saldo());
@@ -241,6 +260,28 @@ public class LancamentoController {
         model.addAttribute("formas", FormaPagamento.values());
         model.addAttribute("chaveEnvio", chaveEnvio);
         model.addAttribute("erro", erro);
+    }
+
+    /**
+     * O que o cliente deve, item por item, para ela marcar o que está sendo pago.
+     * Na edição, calcula sem o próprio pagamento: assim os itens que ele quitou aparecem (marcados).
+     */
+    private List<ItemPagavel> itensPagaveis(Long clienteId, Long pagamentoId, Set<Long> marcados) {
+        ResumoCliente resumo = pagamentoId == null
+                ? saldos.resumo(clienteId)
+                : saldos.resumoSemPagamento(clienteId, pagamentoId);
+        Map<Long, VendaFiado> porId = lancamentos.vendasDoCliente(clienteId).stream()
+                .collect(Collectors.toMap(VendaFiado::getId, Function.identity()));
+        List<ItemPagavel> itens = new ArrayList<>();
+        for (VendaEmAberto aberto : resumo.emAberto()) {
+            VendaFiado v = porId.get(aberto.vendaId());
+            String titulo = v.isDoCaderno()
+                    ? v.titulo("Do caderno")
+                    : DIA_MES.format(v.getDataCompra()) + " " + v.titulo("Venda fiado");
+            itens.add(new ItemPagavel(v.getId(), titulo, Dinheiro.numero(aberto.restante()),
+                    marcados.contains(v.getId())));
+        }
+        return itens;
     }
 
     // =================== Apoio ===================

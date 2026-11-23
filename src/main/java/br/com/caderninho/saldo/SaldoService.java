@@ -40,6 +40,16 @@ public class SaldoService {
                 LocalDate.now(relogio));
     }
 
+    /** Como estaria o cliente sem um certo pagamento (para a tela de editar mostrar o que ele pode quitar). */
+    public ResumoCliente resumoSemPagamento(Long clienteId, Long pagamentoId) {
+        return CalculadoraSaldo.calcular(
+                vendas.findByClienteIdAndExcluidoEmIsNull(clienteId),
+                pagamentos.findByClienteIdAndExcluidoEmIsNull(clienteId).stream()
+                        .filter(p -> !p.getId().equals(pagamentoId))
+                        .toList(),
+                LocalDate.now(relogio));
+    }
+
     /** Resumo de todos os clientes ativos, em ordem alfabética. Faz só 3 consultas ao banco. */
     public Map<Cliente, ResumoCliente> resumosDeTodos() {
         LocalDate hoje = LocalDate.now(relogio);
