@@ -50,6 +50,42 @@ class CobrancaControllerTest {
     }
 
     @Test
+    void jaCobreiMarcaSemAbrirWhatsApp() throws Exception {
+        Cliente lucia = clientes.criar("Lúcia", null, null); // sem WhatsApp: cobrou pessoalmente
+        venda(lucia, "42.00", LocalDate.of(2026, 11, 18));
+
+        mvc.perform(post("/clientes/" + lucia.getId() + "/ja-cobrei").with(csrf()))
+                .andExpect(redirectedUrl("/clientes/" + lucia.getId()))
+                .andExpect(flash().attribute("aviso", "Marcado como cobrado hoje ✔"));
+
+        assertThat(clientes.obter(lucia.getId()).getCobradoEm()).isEqualTo(RelogioFixo.AGORA);
+    }
+
+    @Test
+    void jaCobreiNaTelaHojeVoltaParaHoje() throws Exception {
+        Cliente lucia = clientes.criar("Lúcia", null, null);
+        venda(lucia, "42.00", LocalDate.of(2026, 11, 18));
+
+        mvc.perform(post("/clientes/" + lucia.getId() + "/ja-cobrei").with(csrf()).param("voltar", "/"))
+                .andExpect(redirectedUrl("/"));
+        // Endereço de fora do app não é aceito como "voltar".
+        mvc.perform(post("/clientes/" + lucia.getId() + "/ja-cobrei").with(csrf()).param("voltar", "//site.com"))
+                .andExpect(redirectedUrl("/clientes/" + lucia.getId()));
+    }
+
+    @Test
+    void botaoJaCobreiNasTelas() throws Exception {
+        Cliente lucia = clientes.criar("Lúcia", null, null);
+        venda(lucia, "42.00", LocalDate.of(2026, 11, 18));
+
+        mvc.perform(get("/clientes/" + lucia.getId()))
+                .andExpect(content().string(containsString("/clientes/" + lucia.getId() + "/ja-cobrei")))
+                .andExpect(content().string(containsString("Já cobrei")));
+        mvc.perform(get("/"))
+                .andExpect(content().string(containsString("/clientes/" + lucia.getId() + "/ja-cobrei")));
+    }
+
+    @Test
     void quemPagouParteRecebeMensagemDeParcial() throws Exception {
         Cliente ana = clientes.criar("Ana Paula", "11987654321", null);
         lancamentos.registrarVenda(ana.getId(), new BigDecimal("180.00"), LocalDate.of(2026, 11, 5),

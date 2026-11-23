@@ -19,6 +19,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.view.RedirectView;
 
@@ -82,6 +83,20 @@ public class CobrancaController {
         whatsapp.setExpandUriTemplateVariables(false); // o link já vem pronto e codificado
         whatsapp.setExposeModelAttributes(false);
         return whatsapp;
+    }
+
+    /**
+     * "Já cobrei": ela cobrou pessoalmente (ou por outro meio). Só marca "cobrado em" hoje, sem abrir o WhatsApp,
+     * e volta para a tela de onde veio (Hoje ou a página do cliente).
+     */
+    @PostMapping("/clientes/{id}/ja-cobrei")
+    public RedirectView jaCobrei(@PathVariable Long id, @RequestParam(required = false) String voltar,
+                                 RedirectAttributes redirect) {
+        clientes.marcarCobrado(id);
+        redirect.addFlashAttribute("aviso", "Marcado como cobrado hoje ✔");
+        // Só aceita voltar para uma página do próprio app ("/..."), nunca para outro site ("//site.com").
+        boolean voltarValido = voltar != null && voltar.startsWith("/") && !voltar.startsWith("//");
+        return new RedirectView(voltarValido ? voltar : "/clientes/" + id, true);
     }
 
     private static RedirectView voltarComAviso(Long id, String aviso, RedirectAttributes redirect) {

@@ -3,6 +3,7 @@
       th:replace="~{layout :: pagina('Hoje', ~{::main})}">
 <body>
 <main class="conteudo pagina-hoje">
+    <p class="aviso aviso-hoje" th:if="${aviso}" th:text="${aviso}">Marcado como cobrado hoje ✔</p>
     <section class="comanda" aria-label="Resumo do fiado">
         <p class="comanda-rotulo">Dinheiro na rua</p>
         <p class="comanda-valor" th:text="${@fmt.dinheiro(painel.dinheiroNaRua())}">R$ 0,00</p>
@@ -32,10 +33,16 @@
                           th:text="|cobrado em ${@fmt.diaMes(linha.cobradoEm())}|">cobrado em 19/11</span>
                     <span class="sem-whatsapp" th:unless="${linha.podeCobrar()}">adicione o WhatsApp do cliente</span>
                 </a>
-                <form method="post" th:action="@{/clientes/{id}/cobrar(id=${linha.clienteId()})}">
-                    <button type="submit" class="botao whatsapp" th:if="${linha.podeCobrar()}">Cobrar</button>
-                    <button type="button" class="botao whatsapp" disabled th:unless="${linha.podeCobrar()}">Cobrar</button>
-                </form>
+                <div class="acoes-cobrar">
+                    <form method="post" th:action="@{/clientes/{id}/cobrar(id=${linha.clienteId()})}">
+                        <button type="submit" class="botao whatsapp" th:if="${linha.podeCobrar()}">Cobrar</button>
+                        <button type="button" class="botao whatsapp" disabled th:unless="${linha.podeCobrar()}">Cobrar</button>
+                    </form>
+                    <form method="post" th:action="@{/clientes/{id}/ja-cobrei(id=${linha.clienteId()})}">
+                        <input type="hidden" name="voltar" value="/">
+                        <button type="submit" class="botao-texto">Já cobrei</button>
+                    </form>
+                </div>
             </li>
         </ul>
     </section>

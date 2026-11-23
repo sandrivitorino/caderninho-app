@@ -652,19 +652,20 @@ body.publico { padding-bottom: 0; }
     .pagina-hoje {
         display: grid;
         grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
-        grid-template-rows: auto auto 1fr;
+        grid-template-rows: auto auto auto 1fr;
         gap: 0 2rem;
         align-items: start;
         padding-bottom: 2rem;
     }
-    .pagina-hoje .comanda { grid-column: 1; grid-row: 1; }
+    .pagina-hoje .aviso-hoje { grid-row: 1; }
+    .pagina-hoje .comanda { grid-column: 1; grid-row: 2; }
     .pagina-hoje .comanda-valor { font-size: 2.6rem; }
-    .pagina-hoje .listas-hoje { grid-column: 2; grid-row: 1 / span 3; }
+    .pagina-hoje .listas-hoje { grid-column: 2; grid-row: 2 / span 3; }
     .pagina-hoje .vencidos h2 { margin-top: 0; }
     .acoes-fixas {
         position: static;
         grid-column: 1;
-        grid-row: 2;
+        grid-row: 3;
         flex-direction: column;
         padding: 1rem 0 0;
         background: none;
@@ -758,3 +759,23 @@ body.publico { padding-bottom: 0; }
 
 /* ---------- Cobrar o resto ---------- */
 .destaque-faltando { font-size: 1.2rem; font-weight: 800; margin: 0 0 1rem; }
+
+/* ---------- "Já cobrei" ---------- */
+.acoes-cobrar { display: flex; flex-direction: column; align-items: stretch; gap: 0.15rem; flex-shrink: 0; }
+.acoes-cobrar form { margin: 0; display: flex; }
+.acoes-cobrar .botao { width: 100%; }
+.botao-texto {
+    min-height: 40px;
+    width: 100%;
+    padding: 0 0.5rem;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--apagado);
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.botoes-grade .editar-cliente:nth-child(odd) { grid-column: 1 / -1; }
+.aviso-hoje { grid-column: 1 / -1; }
