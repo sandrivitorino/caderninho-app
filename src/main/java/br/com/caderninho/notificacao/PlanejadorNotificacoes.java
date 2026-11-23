@@ -1,61 +1,56 @@
 package br.com.caderninho.notificacao;
 
 import br.com.caderninho.comum.Dinheiro;
-import br.com.caderninho.saldo.ResumoCliente;
 import java.math.BigDecimal;
-import java.time.DayOfWeek;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collection;
+import java.text.Collator;
+import java.util.Comparator;
 import java.util.List;
-import java.util.function.Function;
+import java.util.Locale;
+import java.util.Optional;
 
 /**
- * Decide QUAIS notificações mandar hoje (classe pura, sem Spring):
- * - diária: só o que vence HOJE;
- * - semanal (segunda-feira): resumo de quem está atrasado.
- * Atrasado não gera aviso todo dia, para não virar incômodo.
+ * Monta o aviso "vence hoje" com os nomes (classe pura, sem Spring).
+ * Só entra quem ainda deve algo que vence hoje; quem pagou tudo fica de fora.
  */
 public final class PlanejadorNotificacoes {
+
+    /** Quantos nomes cabem no aviso; o resto vira "+ N outros". */
+    static final int MAXIMO_DE_NOMES = 3;
 
     private static final String TITULO = "Açougue";
     private static final String URL = "/";
 
+    /** Ordem alfabética do português: acento não joga o nome para o fim da lista. */
+    private static final Collator ALFABETICA = Collator.getInstance(Locale.of("pt", "BR"));
+
+    /** Um cliente e o que ele ainda deve do que vence hoje. */
+    public record Devedor(String nome, BigDecimal valor) {
+    }
+
     private PlanejadorNotificacoes() {
     }
 
-    public static List<Notificacao> planejar(Collection<ResumoCliente> resumos, LocalDate hoje) {
-        List<Notificacao> notificacoes = new ArrayList<>();
-
-        List<BigDecimal> venceHoje = valoresPositivos(resumos, ResumoCliente::valorVenceHoje);
-        if (!venceHoje.isEmpty()) {
-            int n = venceHoje.size();
-            String corpo = n == 1
-                    ? "🔔 1 cobrança vence hoje (" + total(venceHoje) + ")"
-                    : "🔔 " + n + " cobranças vencem hoje (" + total(venceHoje) + ")";
-            notificacoes.add(new Notificacao(Notificacao.DIARIA, TITULO, corpo, URL));
+    public static Optional<Notificacao> venceHoje(List<Devedor> devedores, String tipo) {
+        List<Devedor> lista = devedores.stream()
+                .filter(d -> d.valor().signum() > 0)
+                .sorted(Comparator.comparing(Devedor::nome, ALFABETICA))
+                .toList();
+        if (lista.isEmpty()) {
+            return Optional.empty();
         }
 
-        if (hoje.getDayOfWeek() == DayOfWeek.MONDAY) {
-            List<BigDecimal> atrasados = valoresPositivos(resumos, ResumoCliente::valorAtrasado);
-            if (!atrasados.isEmpty()) {
-                int n = atrasados.size();
-                String corpo = n == 1
-                        ? "⏰ 1 cliente em atraso (" + total(atrasados) + ")"
-                        : "⏰ " + n + " clientes em atraso (" + total(atrasados) + ")";
-                notificacoes.add(new Notificacao(Notificacao.SEMANAL, TITULO, corpo, URL));
-            }
+        StringBuilder corpo = new StringBuilder(lista.size() == 1 ? "🔔 Vence hoje: " : "🔔 Vencem hoje: ");
+        List<Devedor> mostrados = lista.subList(0, Math.min(MAXIMO_DE_NOMES, lista.size()));
+        for (int i = 0; i < mostrados.size(); i++) {
+            Devedor d = mostrados.get(i);
+            corpo.append(i == 0 ? "" : ", ").append(d.nome()).append(" (").append(Dinheiro.formatar(d.valor())).append(')');
         }
-        return notificacoes;
-    }
-
-    /** Um valor por cliente, só dos clientes em que ele é maior que zero. */
-    private static List<BigDecimal> valoresPositivos(Collection<ResumoCliente> resumos,
-                                                     Function<ResumoCliente, BigDecimal> campo) {
-        return resumos.stream().map(campo).filter(v -> v.signum() > 0).toList();
-    }
-
-    private static String total(List<BigDecimal> valores) {
-        return Dinheiro.formatar(valores.stream().reduce(BigDecimal.ZERO, BigDecimal::add));
+        int outros = lista.size() - mostrados.size();
+        if (outros > 0) {
+            BigDecimal total = lista.stream().map(Devedor::valor).reduce(BigDecimal.ZERO, BigDecimal::add);
+            corpo.append(", + ").append(outros).append(outros == 1 ? " outro" : " outros")
+                    .append(" (total ").append(Dinheiro.formatar(total)).append(')');
+        }
+        return Optional.of(new Notificacao(tipo, TITULO, corpo.toString(), URL));
     }
 }

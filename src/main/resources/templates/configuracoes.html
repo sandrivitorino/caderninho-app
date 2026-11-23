@@ -32,16 +32,11 @@
             <code>{data_pagamento}</code> dia do último pagamento
         </p>
 
-        <label for="horaNotificacao">Hora do aviso diário</label>
-        <select id="horaNotificacao" name="horaNotificacao">
-            <option th:each="h : ${horas}" th:value="${h}" th:text="|${h}h|" th:selected="${h == horaNotificacao}">8h</option>
-        </select>
-
         <button type="submit" class="botao principal">Salvar</button>
     </form>
 
     <h2>Notificações</h2>
-    <p class="dica">Ative em cada celular que deve receber os avisos de vencimento.</p>
+    <p class="dica">Ative em cada celular que deve receber os avisos. Eles chegam às 6h, 10h, 14h, 18h e 22h no dia em que a cobrança vence, com o nome de quem ainda não pagou.</p>
     <button type="button" id="ativar-notificacoes" class="botao largo">Ativar notificações neste celular</button>
     <p id="status-notificacoes" class="dica" role="status"></p>
     <script th:src="@{/js/push.js}" defer></script>

@@ -1,7 +1,6 @@
 package br.com.caderninho.configuracao;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -42,7 +41,6 @@ class ConfiguracaoControllerTest {
                 + "{itens}\n"
                 + "Se preferir, pode pagar no Pix: {pix}.\n"
                 + "Obrigada! 😊");
-        assertThat(c.getHoraNotificacao()).isEqualTo(8);
         assertThat(c.getChavePix()).isNull();
     }
 
@@ -62,38 +60,35 @@ class ConfiguracaoControllerTest {
     void salvar() throws Exception {
         mvc.perform(post("/configuracoes").with(csrf())
                         .param("chavePix", "acougue@pix.com")
-                        .param("modeloMensagem", "Oi {nome}, são R$ {valor}.")
-                        .param("horaNotificacao", "9"))
+                        .param("modeloMensagem", "Oi {nome}, são R$ {valor}."))
                 .andExpect(redirectedUrl("/configuracoes"));
 
         Configuracao c = configuracoes.obter();
         assertThat(c.getChavePix()).isEqualTo("acougue@pix.com");
         assertThat(c.getModeloMensagem()).isEqualTo("Oi {nome}, são R$ {valor}.");
-        assertThat(c.getHoraNotificacao()).isEqualTo(9);
     }
 
     @Test
     void salvarMensagemParcial() throws Exception {
         mvc.perform(post("/configuracoes").with(csrf())
                         .param("modeloMensagem", "Oi {nome}")
-                        .param("modeloMensagemParcial", "Recebemos R$ {pago}, falta R$ {valor}")
-                        .param("horaNotificacao", "8"))
+                        .param("modeloMensagemParcial", "Recebemos R$ {pago}, falta R$ {valor}"))
                 .andExpect(redirectedUrl("/configuracoes"));
 
         assertThat(configuracoes.obter().getModeloMensagemParcial()).isEqualTo("Recebemos R$ {pago}, falta R$ {valor}");
     }
 
     @Test
-    void horaForaDoIntervaloFalha() {
-        assertThatThrownBy(() -> configuracoes.salvar(null, "Oi", 23)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> configuracoes.salvar(null, "Oi", 4)).isInstanceOf(IllegalArgumentException.class);
+    void telaExplicaHorariosDosAvisos() throws Exception {
+        mvc.perform(get("/configuracoes"))
+                .andExpect(content().string(containsString("6h, 10h, 14h, 18h e 22h")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("name=\"horaNotificacao\""))));
     }
 
     @Test
     void modeloVazioMostraErro() throws Exception {
         mvc.perform(post("/configuracoes").with(csrf())
-                        .param("modeloMensagem", " ")
-                        .param("horaNotificacao", "8"))
+                        .param("modeloMensagem", " "))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Escreva o modelo da mensagem")));
     }

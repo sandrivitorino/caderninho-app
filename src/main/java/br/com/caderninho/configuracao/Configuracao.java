@@ -22,8 +22,6 @@ public class Configuracao {
     @Column(columnDefinition = "TEXT")
     private String modeloMensagemParcial;
 
-    private int horaNotificacao;
-
     protected Configuracao() {
     }
 
@@ -34,6 +32,4 @@ public class Configuracao {
     public void setModeloMensagem(String modeloMensagem) { this.modeloMensagem = modeloMensagem; }
     public String getModeloMensagemParcial() { return modeloMensagemParcial; }
     public void setModeloMensagemParcial(String modelo) { this.modeloMensagemParcial = modelo; }
-    public int getHoraNotificacao() { return horaNotificacao; }
-    public void setHoraNotificacao(int horaNotificacao) { this.horaNotificacao = horaNotificacao; }
 }

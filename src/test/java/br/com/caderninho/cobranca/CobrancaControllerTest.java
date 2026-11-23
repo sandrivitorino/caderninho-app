@@ -215,7 +215,7 @@ class CobrancaControllerTest {
 
     @Test
     void mensagemLevaLinkDoExtrato() throws Exception {
-        configuracoes.salvar(null, "Oi {nome}, veja: {link_extrato}", 8);
+        configuracoes.salvar(null, "Oi {nome}, veja: {link_extrato}");
         Cliente maria = clientes.criar("Maria", "11987654321", null);
         venda(maria, "30.00", LocalDate.of(2026, 11, 18));
 
