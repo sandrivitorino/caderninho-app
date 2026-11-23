@@ -30,8 +30,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.view.RedirectView;
 
 /**
- * Botão "Cobrar": marca a hora da cobrança e abre o WhatsApp dela já na conversa do cliente,
- * com a mensagem pronta. Ela só aperta enviar. (Nada é enviado automaticamente.)
+ * Cobrança: o botão "Cobrar" abre o WhatsApp dela já na conversa do cliente, com a mensagem pronta
+ * (ela só aperta enviar; nada é enviado automaticamente), e depois pergunta "Você enviou?".
+ * Também o "Já cobrei → como foi?", para quando ela cobra pessoalmente.
  */
 @Controller
 public class CobrancaController {
@@ -53,8 +54,12 @@ public class CobrancaController {
         this.relogio = relogio;
     }
 
-    @PostMapping("/clientes/{id}/cobrar")
-    public RedirectView cobrar(@PathVariable Long id, RedirectAttributes redirect) {
+    /**
+     * Monta a mensagem e abre o WhatsApp na conversa do cliente. Não marca nada: o link do WhatsApp
+     * não diz se a mensagem foi enviada, então ela confirma depois em "Você enviou?".
+     */
+    @GetMapping("/clientes/{id}/whatsapp")
+    public RedirectView whatsapp(@PathVariable Long id, RedirectAttributes redirect) {
         Cliente cliente = clientes.obter(id);
         Optional<String> numero = TelefoneWhatsApp.normalizar(cliente.getTelefone());
         if (numero.isEmpty()) {
@@ -85,8 +90,6 @@ public class CobrancaController {
                     MensagemCobranca.listarItens(resumo.emAberto(), vendasPorId, LocalDate.now(relogio)));
         }
 
-        clientes.marcarCobrado(id);
-
         RedirectView whatsapp = new RedirectView(MensagemCobranca.linkWhatsApp(numero.get(), texto));
         whatsapp.setExpandUriTemplateVariables(false); // o link já vem pronto e codificado
         whatsapp.setExposeModelAttributes(false);
@@ -103,6 +106,14 @@ public class CobrancaController {
         clientes.marcarCobrado(id);
         redirect.addFlashAttribute("aviso", "Marcado como cobrado hoje ✔");
         return new RedirectView(voltarSeguro(voltar, id), true);
+    }
+
+    /** Depois de abrir o WhatsApp: "Você enviou a cobrança?". "Sim, enviei" usa o POST /ja-cobrei. */
+    @GetMapping("/clientes/{id}/confirmar-envio")
+    public String confirmarEnvio(@PathVariable Long id, @RequestParam(required = false) String voltar, Model model) {
+        model.addAttribute("cliente", clientes.obter(id));
+        model.addAttribute("voltar", voltarSeguro(voltar, id));
+        return "cobranca/confirmar-envio";
     }
 
     // ---------- "Já cobrei → como foi?" ----------

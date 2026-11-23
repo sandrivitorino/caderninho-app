@@ -24,10 +24,10 @@
     <div class="botoes-grade">
         <a class="botao principal" th:href="@{/vendas/nova(clienteId=${cliente.id})}">+ Venda fiado</a>
         <a class="botao" th:href="@{/pagamentos/novo(clienteId=${cliente.id})}">+ Pagamento</a>
-        <form method="post" th:action="@{/clientes/{id}/cobrar(id=${cliente.id})}">
-            <button type="submit" class="botao whatsapp" th:if="${temWhatsApp and resumo.saldo().signum() > 0}">Cobrar</button>
-            <button type="button" class="botao whatsapp" disabled th:unless="${temWhatsApp and resumo.saldo().signum() > 0}">Cobrar</button>
-        </form>
+        <a class="botao whatsapp" th:if="${temWhatsApp and resumo.saldo().signum() > 0}" target="_blank" rel="noopener"
+           th:href="@{/clientes/{id}/whatsapp(id=${cliente.id})}"
+           th:attr="data-confirmar=@{/clientes/{id}/confirmar-envio(id=${cliente.id})}">Cobrar</a>
+        <button type="button" class="botao whatsapp" disabled th:unless="${temWhatsApp and resumo.saldo().signum() > 0}">Cobrar</button>
         <a class="botao" th:if="${resumo.saldo().signum() > 0}"
            th:href="@{/clientes/{id}/como-foi(id=${cliente.id})}">Já cobrei</a>
         <a class="botao editar-cliente" th:href="@{/clientes/{id}/editar(id=${cliente.id})}">Editar</a>

@@ -87,6 +87,36 @@ class CobrancaControllerTest {
     }
 
     @Test
+    void confirmarEnvioPergunta() throws Exception {
+        Cliente ana = clientes.criar("Ana Paula", "11987654321", null);
+        venda(ana, "130.00", LocalDate.of(2026, 11, 15));
+
+        mvc.perform(get("/clientes/" + ana.getId() + "/confirmar-envio").param("voltar", "/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Você enviou a cobrança para Ana Paula?")))
+                .andExpect(content().string(containsString("Sim, enviei")))
+                .andExpect(content().string(containsString("Não enviei")))
+                .andExpect(content().string(containsString("/clientes/" + ana.getId() + "/whatsapp")));
+
+        // "Sim, enviei" marca a cobrança e volta para a tela Hoje.
+        mvc.perform(post("/clientes/" + ana.getId() + "/ja-cobrei").with(csrf()).param("voltar", "/"))
+                .andExpect(redirectedUrl("/"));
+        assertThat(clientes.obter(ana.getId()).getCobradoEm()).isEqualTo(RelogioFixo.AGORA);
+    }
+
+    @Test
+    void botaoCobrarAbreWhatsAppEConfirmacao() throws Exception {
+        Cliente ana = clientes.criar("Ana Paula", "11987654321", null);
+        venda(ana, "130.00", LocalDate.of(2026, 11, 15));
+
+        mvc.perform(get("/"))
+                .andExpect(content().string(containsString("href=\"/clientes/" + ana.getId() + "/whatsapp\"")))
+                .andExpect(content().string(containsString("/clientes/" + ana.getId() + "/confirmar-envio?voltar=/")));
+        mvc.perform(get("/clientes/" + ana.getId()))
+                .andExpect(content().string(containsString("href=\"/clientes/" + ana.getId() + "/whatsapp\"")));
+    }
+
+    @Test
     void comoFoiMostraAsOpcoes() throws Exception {
         Cliente ana = clientes.criar("Ana Paula", null, null);
         venda(ana, "130.00", LocalDate.of(2026, 11, 15));
@@ -150,7 +180,7 @@ class CobrancaControllerTest {
         lancamentos.registrarPagamento(ana.getId(), new BigDecimal("150.00"), LocalDate.of(2026, 11, 18),
                 br.com.caderninho.lancamento.FormaPagamento.PIX, UUID.randomUUID().toString(), false);
 
-        MvcResult resultado = mvc.perform(post("/clientes/" + ana.getId() + "/cobrar").with(csrf()))
+        MvcResult resultado = mvc.perform(get("/clientes/" + ana.getId() + "/whatsapp"))
                 .andExpect(status().isFound()).andReturn();
 
         String location = resultado.getResponse().getHeader("Location");
@@ -163,12 +193,12 @@ class CobrancaControllerTest {
     }
 
     @Test
-    void cobrarRedirecionaEMarca() throws Exception {
+    void abrirWhatsAppNaoMarca() throws Exception {
         Cliente maria = clientes.criar("Maria Aparecida", "(11) 98765-4321", null);
         venda(maria, "100.00", LocalDate.of(2026, 11, 18));
         venda(maria, "50.00", LocalDate.of(2026, 11, 30));
 
-        MvcResult resultado = mvc.perform(post("/clientes/" + maria.getId() + "/cobrar").with(csrf()))
+        MvcResult resultado = mvc.perform(get("/clientes/" + maria.getId() + "/whatsapp"))
                 .andExpect(status().isFound())
                 .andReturn();
 
@@ -179,7 +209,8 @@ class CobrancaControllerTest {
         assertThat(texto).startsWith("Oi, Maria! Tudo bem? Passando pra lembrar do valor de R$ 150,00 do açougue:\n"
                 + "• 01/11 Compra (venceu 18/11): R$ 100,00\n"
                 + "• 01/11 Compra (vence 30/11): R$ 50,00\n");
-        assertThat(clientes.obter(maria.getId()).getCobradoEm()).isEqualTo(RelogioFixo.AGORA);
+        // Abrir o WhatsApp não marca nada: só conta depois que ela confirma o envio.
+        assertThat(clientes.obter(maria.getId()).getCobradoEm()).isNull();
     }
 
     @Test
@@ -188,7 +219,7 @@ class CobrancaControllerTest {
         Cliente maria = clientes.criar("Maria", "11987654321", null);
         venda(maria, "30.00", LocalDate.of(2026, 11, 18));
 
-        MvcResult resultado = mvc.perform(post("/clientes/" + maria.getId() + "/cobrar").with(csrf()))
+        MvcResult resultado = mvc.perform(get("/clientes/" + maria.getId() + "/whatsapp"))
                 .andExpect(status().isFound()).andReturn();
 
         String location = resultado.getResponse().getHeader("Location");
@@ -201,7 +232,7 @@ class CobrancaControllerTest {
         Cliente maria = clientes.criar("Maria", "11987654321", null);
         venda(maria, "50.00", LocalDate.of(2026, 11, 30));
 
-        MvcResult resultado = mvc.perform(post("/clientes/" + maria.getId() + "/cobrar").with(csrf()))
+        MvcResult resultado = mvc.perform(get("/clientes/" + maria.getId() + "/whatsapp"))
                 .andExpect(status().isFound()).andReturn();
 
         String location = resultado.getResponse().getHeader("Location");
@@ -214,7 +245,7 @@ class CobrancaControllerTest {
         Cliente jose = clientes.criar("José", null, null);
         venda(jose, "30.00", LocalDate.of(2026, 11, 18));
 
-        mvc.perform(post("/clientes/" + jose.getId() + "/cobrar").with(csrf()))
+        mvc.perform(get("/clientes/" + jose.getId() + "/whatsapp"))
                 .andExpect(redirectedUrl("/clientes/" + jose.getId()))
                 .andExpect(flash().attribute("aviso", "Adicione o WhatsApp do cliente"));
 
@@ -225,7 +256,7 @@ class CobrancaControllerTest {
     void semDividaAvisa() throws Exception {
         Cliente ana = clientes.criar("Ana", "11987654321", null);
 
-        mvc.perform(post("/clientes/" + ana.getId() + "/cobrar").with(csrf()))
+        mvc.perform(get("/clientes/" + ana.getId() + "/whatsapp"))
                 .andExpect(redirectedUrl("/clientes/" + ana.getId()))
                 .andExpect(flash().attribute("aviso", "Este cliente não deve nada"));
     }
@@ -238,7 +269,7 @@ class CobrancaControllerTest {
         venda(jose, "30.00", LocalDate.of(2026, 11, 18));
 
         mvc.perform(get("/clientes/" + maria.getId()))
-                .andExpect(content().string(containsString("<button type=\"submit\" class=\"botao whatsapp\">Cobrar</button>")));
+                .andExpect(content().string(containsString("<a class=\"botao whatsapp\" target=\"_blank\"")));
         mvc.perform(get("/clientes/" + jose.getId()))
                 .andExpect(content().string(containsString("Adicione o WhatsApp do cliente")));
     }

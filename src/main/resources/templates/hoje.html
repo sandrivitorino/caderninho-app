@@ -35,10 +35,10 @@
                     <span class="sem-whatsapp" th:unless="${linha.podeCobrar()}">adicione o WhatsApp do cliente</span>
                 </a>
                 <div class="acoes-cobrar">
-                    <form method="post" th:action="@{/clientes/{id}/cobrar(id=${linha.clienteId()})}">
-                        <button type="submit" class="botao whatsapp" th:if="${linha.podeCobrar()}">Cobrar</button>
-                        <button type="button" class="botao whatsapp" disabled th:unless="${linha.podeCobrar()}">Cobrar</button>
-                    </form>
+                    <a class="botao whatsapp" th:if="${linha.podeCobrar()}" target="_blank" rel="noopener"
+                       th:href="@{/clientes/{id}/whatsapp(id=${linha.clienteId()})}"
+                       th:attr="data-confirmar=@{/clientes/{id}/confirmar-envio(id=${linha.clienteId()},voltar='/')}">Cobrar</a>
+                    <button type="button" class="botao whatsapp" disabled th:unless="${linha.podeCobrar()}">Cobrar</button>
                     <a class="botao-texto" th:href="@{/clientes/{id}/como-foi(id=${linha.clienteId()},voltar='/')}">Já cobrei</a>
                 </div>
             </li>
