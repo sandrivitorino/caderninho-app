@@ -25,6 +25,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.view.RedirectView;
@@ -59,7 +60,9 @@ public class CobrancaController {
      * não diz se a mensagem foi enviada, então ela confirma depois em "Você enviou?".
      */
     @GetMapping("/clientes/{id}/whatsapp")
-    public RedirectView whatsapp(@PathVariable Long id, RedirectAttributes redirect) {
+    public RedirectView whatsapp(@PathVariable Long id,
+                                 @RequestHeader(value = "User-Agent", required = false) String aparelho,
+                                 RedirectAttributes redirect) {
         Cliente cliente = clientes.obter(id);
         Optional<String> numero = TelefoneWhatsApp.normalizar(cliente.getTelefone());
         if (numero.isEmpty()) {
@@ -90,7 +93,7 @@ public class CobrancaController {
                     MensagemCobranca.listarItens(resumo.emAberto(), vendasPorId, LocalDate.now(relogio)));
         }
 
-        RedirectView whatsapp = new RedirectView(MensagemCobranca.linkWhatsApp(numero.get(), texto));
+        RedirectView whatsapp = new RedirectView(MensagemCobranca.linkWhatsApp(numero.get(), texto, aparelho));
         whatsapp.setExpandUriTemplateVariables(false); // o link já vem pronto e codificado
         whatsapp.setExposeModelAttributes(false);
         return whatsapp;

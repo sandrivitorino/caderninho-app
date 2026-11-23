@@ -193,6 +193,21 @@ class CobrancaControllerTest {
     }
 
     @Test
+    void noAndroidCobrarAbreDiretoNaConversa() throws Exception {
+        Cliente maria = clientes.criar("Maria Aparecida", "(11) 98765-4321", null);
+        venda(maria, "100.00", LocalDate.of(2026, 11, 18));
+
+        MvcResult resultado = mvc.perform(get("/clientes/" + maria.getId() + "/whatsapp")
+                        .header("User-Agent", MensagemCobrancaTest.ANDROID))
+                .andExpect(status().isFound())
+                .andReturn();
+
+        assertThat(resultado.getResponse().getHeader("Location"))
+                .startsWith("intent://send/?phone=5511987654321&text=Oi%2C%20Maria%21")
+                .contains("#Intent;scheme=whatsapp;");
+    }
+
+    @Test
     void abrirWhatsAppNaoMarca() throws Exception {
         Cliente maria = clientes.criar("Maria Aparecida", "(11) 98765-4321", null);
         venda(maria, "100.00", LocalDate.of(2026, 11, 18));

@@ -110,8 +110,31 @@ public final class MensagemCobranca {
 
     /** https://wa.me/5511987654321?text=Oi%2C%20Maria... (espaços como %20, não "+"). */
     public static String linkWhatsApp(String numero, String texto) {
-        String codificado = URLEncoder.encode(texto, StandardCharsets.UTF_8).replace("+", "%20");
-        return "https://wa.me/" + numero + "?text=" + codificado;
+        return "https://wa.me/" + numero + "?text=" + codificar(texto);
+    }
+
+    /**
+     * Link que abre a conversa direto no aplicativo do WhatsApp, conforme o aparelho:
+     * no celular, o wa.me aberto pelo navegador mostra uma página com o botão "Abrir app".
+     * - Android: link "intent" do esquema whatsapp (sem fixar o pacote, então serve para o WhatsApp
+     *   comum e o Business); se não houver WhatsApp instalado, cai no wa.me.
+     * - iPhone/iPad: esquema whatsapp://.
+     * - Computador (ou aparelho desconhecido): wa.me, que oferece o WhatsApp Web.
+     */
+    public static String linkWhatsApp(String numero, String texto, String userAgent) {
+        String ua = userAgent == null ? "" : userAgent;
+        if (ua.contains("Android")) {
+            return "intent://send/?phone=" + numero + "&text=" + codificar(texto)
+                    + "#Intent;scheme=whatsapp;S.browser_fallback_url=" + codificar(linkWhatsApp(numero, texto)) + ";end";
+        }
+        if (ua.contains("iPhone") || ua.contains("iPad") || ua.contains("iPod")) {
+            return "whatsapp://send?phone=" + numero + "&text=" + codificar(texto);
+        }
+        return linkWhatsApp(numero, texto);
+    }
+
+    private static String codificar(String texto) {
+        return URLEncoder.encode(texto, StandardCharsets.UTF_8).replace("+", "%20");
     }
 
     private static String primeiroNome(String nome) {

@@ -176,6 +176,38 @@ class MensagemCobrancaTest {
         assertThat(texto).endsWith("(pra 30/11)\nObrigada! 😊").doesNotContain("\n\n");
     }
 
+    static final String ANDROID = "Mozilla/5.0 (Linux; Android 14; SM-A145M) AppleWebKit/537.36 (KHTML, like Gecko) "
+            + "Chrome/131.0.0.0 Mobile Safari/537.36";
+    static final String IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 "
+            + "(KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
+    static final String COMPUTADOR = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+            + "Chrome/131.0.0.0 Safari/537.36";
+
+    @Test
+    void androidAbreDiretoNoAppComPaginaDeReserva() {
+        String link = MensagemCobranca.linkWhatsApp("5511987654321", "Oi, Maria! R$ 85,00 #1", ANDROID);
+
+        // Sem "package": abre o WhatsApp comum ou o Business, o que estiver instalado.
+        assertThat(link).startsWith("intent://send/?phone=5511987654321&text=Oi%2C%20Maria%21%20R%24%2085%2C00%20%231"
+                + "#Intent;scheme=whatsapp;S.browser_fallback_url=https%3A%2F%2Fwa.me%2F5511987654321")
+                .endsWith(";end")
+                .doesNotContain("package=");
+    }
+
+    @Test
+    void iphoneAbreDiretoNoApp() {
+        assertThat(MensagemCobranca.linkWhatsApp("5511987654321", "Oi, Maria!", IPHONE))
+                .isEqualTo("whatsapp://send?phone=5511987654321&text=Oi%2C%20Maria%21");
+    }
+
+    @Test
+    void computadorContinuaComWaMe() {
+        assertThat(MensagemCobranca.linkWhatsApp("5511987654321", "Oi", COMPUTADOR))
+                .isEqualTo("https://wa.me/5511987654321?text=Oi");
+        assertThat(MensagemCobranca.linkWhatsApp("5511987654321", "Oi", null))
+                .isEqualTo("https://wa.me/5511987654321?text=Oi");
+    }
+
     @Test
     void linkCodificado() {
         String link = MensagemCobranca.linkWhatsApp("5511987654321", "Oi, Maria! Valor de R$ 85,00 😊");
