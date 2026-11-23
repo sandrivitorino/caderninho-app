@@ -20,6 +20,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.format.annotation.DateTimeFormat.ISO;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.view.RedirectView;
 
@@ -58,19 +60,47 @@ public class CobrancaController {
     /**
      * Monta a mensagem e abre o WhatsApp na conversa do cliente. Não marca nada: o link do WhatsApp
      * não diz se a mensagem foi enviada, então ela confirma depois em "Você enviou?".
+     * (Caminho sem JavaScript; com JavaScript o botão usa /whatsapp/link, que abre o app direto.)
      */
     @GetMapping("/clientes/{id}/whatsapp")
     public RedirectView whatsapp(@PathVariable Long id,
                                  @RequestHeader(value = "User-Agent", required = false) String aparelho,
                                  RedirectAttributes redirect) {
         Cliente cliente = clientes.obter(id);
-        Optional<String> numero = TelefoneWhatsApp.normalizar(cliente.getTelefone());
-        if (numero.isEmpty()) {
+        if (TelefoneWhatsApp.normalizar(cliente.getTelefone()).isEmpty()) {
             return voltarComAviso(id, "Adicione o WhatsApp do cliente", redirect);
         }
-        ResumoCliente resumo = saldos.resumo(id);
-        if (resumo.saldo().signum() <= 0) {
+        Optional<String> link = linkDaCobranca(cliente, aparelho);
+        if (link.isEmpty()) {
             return voltarComAviso(id, "Este cliente não deve nada", redirect);
+        }
+        RedirectView whatsapp = new RedirectView(link.get());
+        whatsapp.setExpandUriTemplateVariables(false); // o link já vem pronto e codificado
+        whatsapp.setExposeModelAttributes(false);
+        return whatsapp;
+    }
+
+    /**
+     * O link da cobrança, para o botão abrir o WhatsApp no próprio toque (js/cobrar.js): assim o celular
+     * vai direto para a conversa, sem a página do WhatsApp com "Abrir app". Vazio (204) quando não dá
+     * para cobrar; aí o botão segue o caminho normal, que mostra o aviso.
+     */
+    @GetMapping(value = "/clientes/{id}/whatsapp/link", produces = "text/plain;charset=UTF-8")
+    @ResponseBody
+    public ResponseEntity<String> linkWhatsApp(@PathVariable Long id,
+                                               @RequestHeader(value = "User-Agent", required = false) String aparelho) {
+        return linkDaCobranca(clientes.obter(id), aparelho)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    /** Link do WhatsApp com a mensagem de cobrança; vazio sem telefone válido ou sem dívida. */
+    private Optional<String> linkDaCobranca(Cliente cliente, String aparelho) {
+        Long id = cliente.getId();
+        Optional<String> numero = TelefoneWhatsApp.normalizar(cliente.getTelefone());
+        ResumoCliente resumo = saldos.resumo(id);
+        if (numero.isEmpty() || resumo.saldo().signum() <= 0) {
+            return Optional.empty();
         }
 
         // Cobra o total que o cliente deve e lista cada compra em aberto (o que já venceu e o que vai vencer).
@@ -92,11 +122,7 @@ public class CobrancaController {
                     resumo.vencimentoMaisAntigo(), config.getChavePix(), link,
                     MensagemCobranca.listarItens(resumo.emAberto(), vendasPorId, LocalDate.now(relogio)));
         }
-
-        RedirectView whatsapp = new RedirectView(MensagemCobranca.linkWhatsApp(numero.get(), texto, aparelho));
-        whatsapp.setExpandUriTemplateVariables(false); // o link já vem pronto e codificado
-        whatsapp.setExposeModelAttributes(false);
-        return whatsapp;
+        return Optional.of(MensagemCobranca.linkWhatsApp(numero.get(), texto, aparelho));
     }
 
     /**

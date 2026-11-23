@@ -117,6 +117,41 @@ class CobrancaControllerTest {
     }
 
     @Test
+    void botoesBuscamOLinkDiretoDoWhatsApp() throws Exception {
+        Cliente ana = clientes.criar("Ana Paula", "11987654321", null);
+        venda(ana, "130.00", LocalDate.of(2026, 11, 15));
+        String atributo = "data-link-whatsapp=\"/clientes/" + ana.getId() + "/whatsapp/link\"";
+
+        mvc.perform(get("/")).andExpect(content().string(containsString(atributo)));
+        mvc.perform(get("/clientes/" + ana.getId())).andExpect(content().string(containsString(atributo)));
+        mvc.perform(get("/clientes/" + ana.getId() + "/confirmar-envio"))
+                .andExpect(content().string(containsString(atributo)));
+    }
+
+    @Test
+    void linkDiretoParaOAndroid() throws Exception {
+        Cliente ana = clientes.criar("Ana Paula", "11987654321", null);
+        venda(ana, "130.00", LocalDate.of(2026, 11, 15));
+
+        mvc.perform(get("/clientes/" + ana.getId() + "/whatsapp/link").header("User-Agent", MensagemCobrancaTest.ANDROID))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.startsWith(
+                        "intent://send/?phone=5511987654321&text=Oi%2C%20Ana%21")));
+        // Buscar o link não marca nada: só conta depois que ela confirma o envio.
+        assertThat(clientes.obter(ana.getId()).getCobradoEm()).isNull();
+    }
+
+    @Test
+    void linkDiretoSemTelefoneOuSemDividaVemVazio() throws Exception {
+        Cliente semTelefone = clientes.criar("José", null, null);
+        venda(semTelefone, "10.00", LocalDate.of(2026, 11, 15));
+        Cliente semDivida = clientes.criar("Bia", "11987654321", null);
+
+        mvc.perform(get("/clientes/" + semTelefone.getId() + "/whatsapp/link")).andExpect(status().isNoContent());
+        mvc.perform(get("/clientes/" + semDivida.getId() + "/whatsapp/link")).andExpect(status().isNoContent());
+    }
+
+    @Test
     void comoFoiMostraAsOpcoes() throws Exception {
         Cliente ana = clientes.criar("Ana Paula", null, null);
         venda(ana, "130.00", LocalDate.of(2026, 11, 15));

@@ -26,7 +26,7 @@
         <a class="botao" th:href="@{/pagamentos/novo(clienteId=${cliente.id})}">+ Pagamento</a>
         <a class="botao whatsapp" th:if="${temWhatsApp and resumo.saldo().signum() > 0}" target="_blank" rel="noopener"
            th:href="@{/clientes/{id}/whatsapp(id=${cliente.id})}"
-           th:attr="data-confirmar=@{/clientes/{id}/confirmar-envio(id=${cliente.id})}">Cobrar</a>
+           th:attr="data-confirmar=@{/clientes/{id}/confirmar-envio(id=${cliente.id})},data-link-whatsapp=@{/clientes/{id}/whatsapp/link(id=${cliente.id})}">Cobrar</a>
         <button type="button" class="botao whatsapp" disabled th:unless="${temWhatsApp and resumo.saldo().signum() > 0}">Cobrar</button>
         <a class="botao" th:if="${resumo.saldo().signum() > 0}"
            th:href="@{/clientes/{id}/como-foi(id=${cliente.id})}">Já cobrei</a>

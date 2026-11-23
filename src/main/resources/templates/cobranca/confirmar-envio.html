@@ -14,7 +14,8 @@
     </form>
     <a class="botao largo" th:href="@{${voltar}}">Não enviei</a>
     <a class="botao-texto abrir-de-novo" target="_blank" rel="noopener"
-       th:href="@{/clientes/{id}/whatsapp(id=${cliente.id})}">Abrir o WhatsApp de novo</a>
+       th:href="@{/clientes/{id}/whatsapp(id=${cliente.id})}"
+       th:attr="data-link-whatsapp=@{/clientes/{id}/whatsapp/link(id=${cliente.id})}">Abrir o WhatsApp de novo</a>
 </main>
 </body>
 </html>

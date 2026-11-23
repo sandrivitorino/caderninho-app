@@ -37,7 +37,7 @@
                 <div class="acoes-cobrar">
                     <a class="botao whatsapp" th:if="${linha.podeCobrar()}" target="_blank" rel="noopener"
                        th:href="@{/clientes/{id}/whatsapp(id=${linha.clienteId()})}"
-                       th:attr="data-confirmar=@{/clientes/{id}/confirmar-envio(id=${linha.clienteId()},voltar='/')}">Cobrar</a>
+                       th:attr="data-confirmar=@{/clientes/{id}/confirmar-envio(id=${linha.clienteId()},voltar='/')},data-link-whatsapp=@{/clientes/{id}/whatsapp/link(id=${linha.clienteId()})}">Cobrar</a>
                     <button type="button" class="botao whatsapp" disabled th:unless="${linha.podeCobrar()}">Cobrar</button>
                     <a class="botao-texto" th:href="@{/clientes/{id}/como-foi(id=${linha.clienteId()},voltar='/')}">Já cobrei</a>
                 </div>
