@@ -659,7 +659,7 @@ body.publico { padding-bottom: 0; }
     }
     .pagina-hoje .comanda { grid-column: 1; grid-row: 1; }
     .pagina-hoje .comanda-valor { font-size: 2.6rem; }
-    .pagina-hoje .vencidos { grid-column: 2; grid-row: 1 / span 3; }
+    .pagina-hoje .listas-hoje { grid-column: 2; grid-row: 1 / span 3; }
     .pagina-hoje .vencidos h2 { margin-top: 0; }
     .acoes-fixas {
         position: static;

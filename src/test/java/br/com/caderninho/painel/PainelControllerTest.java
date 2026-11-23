@@ -35,7 +35,7 @@ class PainelControllerTest {
     void mostraTotaisFormatados() throws Exception {
         when(painel.montar()).thenReturn(new Painel(new BigDecimal("140.00"), new BigDecimal("30.00"), List.of(
                 new LinhaVencido(1L, "Ana", new BigDecimal("100.00"), 2, true, Instant.parse("2026-11-19T13:00:00Z")),
-                new LinhaVencido(3L, "Carla", new BigDecimal("40.00"), 0, false, null))));
+                new LinhaVencido(3L, "Carla", new BigDecimal("40.00"), 0, false, null)), List.of()));
 
         mvc.perform(get("/"))
                 .andExpect(status().isOk())
@@ -53,7 +53,7 @@ class PainelControllerTest {
     @Test
     void semWhatsAppMostraDicaVisivel() throws Exception {
         when(painel.montar()).thenReturn(new Painel(new BigDecimal("40.00"), new BigDecimal("0.00"), List.of(
-                new LinhaVencido(3L, "Carla", new BigDecimal("40.00"), 0, false, null))));
+                new LinhaVencido(3L, "Carla", new BigDecimal("40.00"), 0, false, null)), List.of()));
 
         // No celular não existe "passar o mouse": a dica precisa estar escrita na tela.
         mvc.perform(get("/"))
@@ -61,8 +61,21 @@ class PainelControllerTest {
     }
 
     @Test
+    void mostraQuemPagouUmaParte() throws Exception {
+        when(painel.montar()).thenReturn(new Painel(new BigDecimal("52.40"), new BigDecimal("12.50"), List.of(),
+                List.of(new LinhaParcial(7L, "Antônio Carlos", new BigDecimal("52.40"), java.time.LocalDate.of(2026, 12, 5)))));
+
+        mvc.perform(get("/"))
+                .andExpect(content().string(containsString("Pagaram uma parte")))
+                .andExpect(content().string(containsString("Antônio Carlos")))
+                .andExpect(content().string(containsString("falta R$ 52,40")))
+                .andExpect(content().string(containsString("cobrar em 05/12")))
+                .andExpect(content().string(containsString("/clientes/7")));
+    }
+
+    @Test
     void semVencidosMostraMensagemTranquila() throws Exception {
-        when(painel.montar()).thenReturn(new Painel(new BigDecimal("0.00"), new BigDecimal("0.00"), List.of()));
+        when(painel.montar()).thenReturn(new Painel(new BigDecimal("0.00"), new BigDecimal("0.00"), List.of(), List.of()));
 
         mvc.perform(get("/"))
                 .andExpect(status().isOk())

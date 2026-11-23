@@ -70,6 +70,32 @@ class PainelServiceTest {
     }
 
     @Test
+    void pagaramUmaParte() {
+        // Pagou uma parte e ainda deve (não venceu): aparece.
+        Cliente antonio = clientes.criar("Antônio", null, null);
+        venda(antonio, "64.90", dia(11, 19), dia(12, 5));
+        pagamento(antonio, "12.50", dia(11, 20));
+        // Nunca pagou nada: não aparece.
+        Cliente pedro = clientes.criar("Pedro", null, null);
+        venda(pedro, "150.00", dia(11, 20), dia(11, 30));
+        // Pagou tudo no mês passado e comprou de novo: não aparece.
+        Cliente velho = clientes.criar("Velho", null, null);
+        venda(velho, "50.00", dia(10, 1), dia(10, 10));
+        pagamento(velho, "50.00", dia(10, 10));
+        venda(velho, "30.00", dia(11, 15), dia(11, 30));
+        // Pagou uma parte mas ainda tem algo vencido: fica só em "Vencidos".
+        Cliente vera = clientes.criar("Vera", null, null);
+        venda(vera, "100.00", dia(11, 1), dia(11, 15));
+        pagamento(vera, "40.00", dia(11, 18));
+
+        Painel resultado = painel.montar();
+
+        assertThat(resultado.pagaramParte()).containsExactly(
+                new LinhaParcial(antonio.getId(), "Antônio", new BigDecimal("52.40"), dia(12, 5)));
+        assertThat(resultado.vencidos()).extracting(LinhaVencido::nome).containsExactly("Vera");
+    }
+
+    @Test
     void clienteComDividaAindaNaoVencidaNaoApareceNosVencidos() {
         Cliente d = clientes.criar("Davi", null, null);
         venda(d, "25.00", dia(11, 19), dia(11, 27));

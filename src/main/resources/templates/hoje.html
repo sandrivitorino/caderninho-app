@@ -15,6 +15,7 @@
         </a>
     </section>
 
+    <div class="listas-hoje">
     <section class="vencidos" aria-labelledby="titulo-vencidos">
         <h2 id="titulo-vencidos">Vencidos</h2>
         <p class="vazio" th:if="${painel.vencidos().isEmpty()}">Ninguém com conta vencida. 🙂</p>
@@ -38,6 +39,23 @@
             </li>
         </ul>
     </section>
+
+    <section class="pagaram-parte" th:unless="${painel.pagaramParte().isEmpty()}" aria-labelledby="titulo-parte">
+        <h2 id="titulo-parte">Pagaram uma parte</h2>
+        <ul class="folha">
+            <li th:each="p : ${painel.pagaramParte()}">
+                <a class="movimento editavel" th:href="@{/clientes/{id}(id=${p.clienteId()})}">
+                    <span class="mov-info">
+                        <span class="titulo" th:text="${p.nome()}">Antônio Carlos</span>
+                        <span class="detalhe" th:text="|cobrar em ${@fmt.diaMes(p.proximaCobranca())}|">cobrar em 05/12</span>
+                    </span>
+                    <span class="valor deve" th:text="|falta ${@fmt.dinheiro(p.falta())}|">falta R$ 52,40</span>
+                    <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                </a>
+            </li>
+        </ul>
+    </section>
+    </div>
 
     <div class="acoes-fixas">
         <a class="botao principal" th:href="@{/vendas/nova}">+ Venda fiado</a>
