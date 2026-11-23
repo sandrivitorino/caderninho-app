@@ -23,6 +23,15 @@
             <code>{link_extrato}</code> link com o extrato do cliente
         </p>
 
+        <label for="modeloMensagemParcial">Mensagem para quem já pagou uma parte</label>
+        <textarea id="modeloMensagemParcial" name="modeloMensagemParcial" rows="7"
+                  th:text="${modeloMensagemParcial}">modelo</textarea>
+        <p class="dica">
+            Usada quando o cliente já pagou alguma coisa e ainda deve. Além das palavras acima:
+            <code>{pago}</code> valor do último pagamento ·
+            <code>{data_pagamento}</code> dia do último pagamento
+        </p>
+
         <label for="horaNotificacao">Hora do aviso diário</label>
         <select id="horaNotificacao" name="horaNotificacao">
             <option th:each="h : ${horas}" th:value="${h}" th:text="|${h}h|" th:selected="${h == horaNotificacao}">8h</option>

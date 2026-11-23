@@ -119,6 +119,63 @@ class MensagemCobrancaTest {
                 + "Obrigada! 😊");
     }
 
+    static final String MODELO_PARCIAL = "Oi, {nome}! Tudo bem?\n"
+            + "Recebemos parte do pagamento, R$ {pago}, no dia {data_pagamento}.\n"
+            + "Ficou faltando R$ {valor} no açougue:\n"
+            + "{itens}\n"
+            + "Se preferir, pode pagar no Pix: {pix}.\n"
+            + "Obrigada! 😊";
+
+    private static String itensParcial(List<VendaFiado> vendas, String... restantes) {
+        List<VendaEmAberto> emAberto = new java.util.ArrayList<>();
+        for (int i = 0; i < vendas.size(); i++) {
+            VendaFiado v = vendas.get(i);
+            emAberto.add(new VendaEmAberto(v.getId(), new BigDecimal(restantes[i]), v.getDataCobranca()));
+        }
+        Map<Long, VendaFiado> porId = new java.util.HashMap<>();
+        vendas.forEach(v -> porId.put(v.getId(), v));
+        return MensagemCobranca.listarItensParcial(emAberto, porId);
+    }
+
+    @Test
+    void itensDaMensagemParcial() {
+        String texto = itensParcial(List.of(
+                venda(1, "180.00", nov(5), nov(30), "picanha 1,5kg", false),
+                venda(2, "64.90", nov(19), LocalDate.of(2026, 12, 5), "linguiça toscana", false),
+                venda(3, "40.00", nov(21), nov(30), null, true)),
+                "30.00", "64.90", "40.00");
+
+        assertThat(texto.split("\n")).containsExactly(
+                "• picanha 1,5kg: faltam R$ 30,00 de R$ 180,00 (pra 30/11)",
+                "• linguiça toscana: R$ 64,90 (pra 05/12)",
+                "• Compra anterior: R$ 40,00 (pra 30/11)");
+    }
+
+    @Test
+    void mensagemParcialCompleta() {
+        String itens = itensParcial(List.of(venda(1, "180.00", nov(5), nov(30), "picanha 1,5kg", false)), "30.00");
+
+        String texto = MensagemCobranca.montar(MODELO_PARCIAL, "Ana Paula", new BigDecimal("30"), nov(30),
+                "acougue@pix.com", null, itens, new BigDecimal("150"), LocalDate.of(2026, 11, 23));
+
+        assertThat(texto).isEqualTo("Oi, Ana! Tudo bem?\n"
+                + "Recebemos parte do pagamento, R$ 150,00, no dia 23/11.\n"
+                + "Ficou faltando R$ 30,00 no açougue:\n"
+                + "• picanha 1,5kg: faltam R$ 30,00 de R$ 180,00 (pra 30/11)\n"
+                + "Se preferir, pode pagar no Pix: acougue@pix.com.\n"
+                + "Obrigada! 😊");
+    }
+
+    @Test
+    void mensagemParcialSemPixNaoDeixaLinhaEmBranco() {
+        String itens = itensParcial(List.of(venda(1, "180.00", nov(5), nov(30), "picanha 1,5kg", false)), "30.00");
+
+        String texto = MensagemCobranca.montar(MODELO_PARCIAL, "Ana", new BigDecimal("30"), nov(30),
+                "", null, itens, new BigDecimal("150"), LocalDate.of(2026, 11, 23));
+
+        assertThat(texto).endsWith("(pra 30/11)\nObrigada! 😊").doesNotContain("\n\n");
+    }
+
     @Test
     void linkCodificado() {
         String link = MensagemCobranca.linkWhatsApp("5511987654321", "Oi, Maria! Valor de R$ 85,00 😊");

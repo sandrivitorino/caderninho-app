@@ -36,6 +36,12 @@ class ConfiguracaoControllerTest {
         assertThat(c.getModeloMensagem()).isEqualTo("Oi, {nome}! Tudo bem? Passando pra lembrar do valor de R$ {valor} do açougue:\n"
                 + "{itens}\n"
                 + "Se preferir, pode pagar no Pix: {pix}. Obrigada! 😊");
+        assertThat(c.getModeloMensagemParcial()).isEqualTo("Oi, {nome}! Tudo bem?\n"
+                + "Recebemos parte do pagamento, R$ {pago}, no dia {data_pagamento}.\n"
+                + "Ficou faltando R$ {valor} no açougue:\n"
+                + "{itens}\n"
+                + "Se preferir, pode pagar no Pix: {pix}.\n"
+                + "Obrigada! 😊");
         assertThat(c.getHoraNotificacao()).isEqualTo(8);
         assertThat(c.getChavePix()).isNull();
     }
@@ -47,6 +53,8 @@ class ConfiguracaoControllerTest {
                 .andExpect(content().string(containsString("Chave Pix")))
                 .andExpect(content().string(containsString("{link_extrato}")))
                 .andExpect(content().string(containsString("<code>{itens}</code>")))
+                .andExpect(content().string(containsString("name=\"modeloMensagemParcial\"")))
+                .andExpect(content().string(containsString("<code>{pago}</code>")))
                 .andExpect(content().string(containsString("Ativar notificações neste celular")));
     }
 
@@ -62,6 +70,17 @@ class ConfiguracaoControllerTest {
         assertThat(c.getChavePix()).isEqualTo("acougue@pix.com");
         assertThat(c.getModeloMensagem()).isEqualTo("Oi {nome}, são R$ {valor}.");
         assertThat(c.getHoraNotificacao()).isEqualTo(9);
+    }
+
+    @Test
+    void salvarMensagemParcial() throws Exception {
+        mvc.perform(post("/configuracoes").with(csrf())
+                        .param("modeloMensagem", "Oi {nome}")
+                        .param("modeloMensagemParcial", "Recebemos R$ {pago}, falta R$ {valor}")
+                        .param("horaNotificacao", "8"))
+                .andExpect(redirectedUrl("/configuracoes"));
+
+        assertThat(configuracoes.obter().getModeloMensagemParcial()).isEqualTo("Recebemos R$ {pago}, falta R$ {valor}");
     }
 
     @Test

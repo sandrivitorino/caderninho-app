@@ -18,6 +18,10 @@ public class Configuracao {
     @Column(columnDefinition = "TEXT")
     private String modeloMensagem;
 
+    /** Mensagem para quem já pagou uma parte e ainda deve. */
+    @Column(columnDefinition = "TEXT")
+    private String modeloMensagemParcial;
+
     private int horaNotificacao;
 
     protected Configuracao() {
@@ -28,6 +32,8 @@ public class Configuracao {
     public void setChavePix(String chavePix) { this.chavePix = chavePix; }
     public String getModeloMensagem() { return modeloMensagem; }
     public void setModeloMensagem(String modeloMensagem) { this.modeloMensagem = modeloMensagem; }
+    public String getModeloMensagemParcial() { return modeloMensagemParcial; }
+    public void setModeloMensagemParcial(String modelo) { this.modeloMensagemParcial = modelo; }
     public int getHoraNotificacao() { return horaNotificacao; }
     public void setHoraNotificacao(int horaNotificacao) { this.horaNotificacao = horaNotificacao; }
 }

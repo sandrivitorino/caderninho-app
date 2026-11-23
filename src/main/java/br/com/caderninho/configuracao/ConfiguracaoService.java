@@ -24,6 +24,12 @@ public class ConfiguracaoService {
     }
 
     public Configuracao salvar(String chavePix, String modeloMensagem, int horaNotificacao) {
+        return salvar(chavePix, modeloMensagem, null, horaNotificacao);
+    }
+
+    /** Igual ao anterior, com a mensagem para quem já pagou uma parte (em branco = mantém a atual). */
+    public Configuracao salvar(String chavePix, String modeloMensagem, String modeloMensagemParcial,
+                               int horaNotificacao) {
         if (modeloMensagem == null || modeloMensagem.isBlank()) {
             throw new IllegalArgumentException("Escreva o modelo da mensagem");
         }
@@ -33,6 +39,9 @@ public class ConfiguracaoService {
         Configuracao configuracao = obter();
         configuracao.setChavePix(chavePix == null || chavePix.isBlank() ? null : chavePix.trim());
         configuracao.setModeloMensagem(modeloMensagem.trim());
+        if (modeloMensagemParcial != null && !modeloMensagemParcial.isBlank()) {
+            configuracao.setModeloMensagemParcial(modeloMensagemParcial.trim());
+        }
         configuracao.setHoraNotificacao(horaNotificacao);
         return repositorio.save(configuracao);
     }

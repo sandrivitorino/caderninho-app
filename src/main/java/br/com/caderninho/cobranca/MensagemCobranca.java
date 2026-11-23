@@ -27,7 +27,18 @@ public final class MensagemCobranca {
      */
     public static String montar(String modelo, String nome, BigDecimal valor, LocalDate data, String pix,
                                 String linkExtrato, String itens) {
-        String texto = modelo;
+        return montar(modelo, nome, valor, data, pix, linkExtrato, itens, null, null);
+    }
+
+    /**
+     * Igual ao anterior, para a mensagem de quem já pagou uma parte:
+     * também troca {pago} ("150,00") e {data_pagamento} ("23/11") pelo último pagamento.
+     */
+    public static String montar(String modelo, String nome, BigDecimal valor, LocalDate data, String pix,
+                                String linkExtrato, String itens, BigDecimal pago, LocalDate dataPagamento) {
+        String texto = modelo
+                .replace("{pago}", pago == null ? "" : Dinheiro.numero(pago))
+                .replace("{data_pagamento}", dataPagamento == null ? "" : DIA_MES.format(dataPagamento));
         boolean semPix = pix == null || pix.isBlank();
         if (semPix) {
             texto = removerFraseComPix(texto);
@@ -62,6 +73,29 @@ public final class MensagemCobranca {
             if (item.restante().compareTo(venda.getValor()) < 0) {
                 texto.append(" (de ").append(Dinheiro.formatar(venda.getValor())).append(')');
             }
+        }
+        return texto.toString();
+    }
+
+    /**
+     * Lista da mensagem de quem já pagou uma parte:
+     * "• picanha 1,5kg: faltam R$ 30,00 de R$ 180,00 (pra 30/11)" ou "• linguiça toscana: R$ 64,90 (pra 05/12)".
+     */
+    public static String listarItensParcial(List<VendaEmAberto> emAberto, Map<Long, VendaFiado> vendasPorId) {
+        StringBuilder texto = new StringBuilder();
+        for (VendaEmAberto item : emAberto) {
+            VendaFiado venda = vendasPorId.get(item.vendaId());
+            if (texto.length() > 0) {
+                texto.append('\n');
+            }
+            texto.append("• ").append(venda.tituloParaCliente("Compra")).append(": ");
+            if (item.restante().compareTo(venda.getValor()) < 0) {
+                texto.append("faltam ").append(Dinheiro.formatar(item.restante()))
+                        .append(" de ").append(Dinheiro.formatar(venda.getValor()));
+            } else {
+                texto.append(Dinheiro.formatar(item.restante()));
+            }
+            texto.append(" (pra ").append(DIA_MES.format(item.dataCobranca())).append(')');
         }
         return texto.toString();
     }
@@ -106,6 +140,12 @@ public final class MensagemCobranca {
         }
         int pontoFinal = texto.indexOf('.', posicao + PIX.length());
         int fim = pontoFinal < 0 ? texto.length() : pontoFinal + 1;
+        // Se a frase do Pix ocupava a linha inteira, tira a quebra de linha também (sem deixar linha em branco).
+        boolean linhaInteira = (inicio == 0 || texto.charAt(inicio - 1) == '\n')
+                && fim < texto.length() && texto.charAt(fim) == '\n';
+        if (linhaInteira) {
+            fim++;
+        }
         String resultado = texto.substring(0, inicio) + texto.substring(fim);
         return resultado.replaceAll(" {2,}", " ").replaceAll("\n +", "\n").trim();
     }

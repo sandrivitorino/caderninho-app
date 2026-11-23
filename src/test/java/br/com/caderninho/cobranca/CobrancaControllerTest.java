@@ -50,6 +50,26 @@ class CobrancaControllerTest {
     }
 
     @Test
+    void quemPagouParteRecebeMensagemDeParcial() throws Exception {
+        Cliente ana = clientes.criar("Ana Paula", "11987654321", null);
+        lancamentos.registrarVenda(ana.getId(), new BigDecimal("180.00"), LocalDate.of(2026, 11, 5),
+                LocalDate.of(2026, 11, 18), "picanha 1,5kg", UUID.randomUUID().toString());
+        lancamentos.registrarPagamento(ana.getId(), new BigDecimal("150.00"), LocalDate.of(2026, 11, 18),
+                br.com.caderninho.lancamento.FormaPagamento.PIX, UUID.randomUUID().toString(), false);
+
+        MvcResult resultado = mvc.perform(post("/clientes/" + ana.getId() + "/cobrar").with(csrf()))
+                .andExpect(status().isFound()).andReturn();
+
+        String location = resultado.getResponse().getHeader("Location");
+        String texto = URLDecoder.decode(location.substring(location.indexOf("text=") + 5), StandardCharsets.UTF_8);
+        assertThat(texto).isEqualTo("Oi, Ana! Tudo bem?\n"
+                + "Recebemos parte do pagamento, R$ 150,00, no dia 18/11.\n"
+                + "Ficou faltando R$ 30,00 no açougue:\n"
+                + "• picanha 1,5kg: faltam R$ 30,00 de R$ 180,00 (pra 18/11)\n"
+                + "Obrigada! 😊");
+    }
+
+    @Test
     void cobrarRedirecionaEMarca() throws Exception {
         Cliente maria = clientes.criar("Maria Aparecida", "(11) 98765-4321", null);
         venda(maria, "100.00", LocalDate.of(2026, 11, 18));

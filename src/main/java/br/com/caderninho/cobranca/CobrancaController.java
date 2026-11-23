@@ -8,6 +8,7 @@ import br.com.caderninho.extrato.LinkExtrato;
 import br.com.caderninho.saldo.ResumoCliente;
 import br.com.caderninho.saldo.SaldoService;
 import br.com.caderninho.lancamento.LancamentoService;
+import br.com.caderninho.lancamento.Pagamento;
 import br.com.caderninho.lancamento.VendaFiado;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -58,11 +59,22 @@ public class CobrancaController {
         // Cobra o total que o cliente deve e lista cada compra em aberto (o que já venceu e o que vai vencer).
         Map<Long, VendaFiado> vendasPorId = lancamentos.vendasDoCliente(id).stream()
                 .collect(Collectors.toMap(VendaFiado::getId, Function.identity()));
-        String itens = MensagemCobranca.listarItens(resumo.emAberto(), vendasPorId, LocalDate.now(relogio));
         Configuracao config = configuracoes.obter();
-        String texto = MensagemCobranca.montar(config.getModeloMensagem(), cliente.getNome(), resumo.saldo(),
-                resumo.vencimentoMaisAntigo(), config.getChavePix(), LinkExtrato.absoluto(cliente.getTokenExtrato()),
-                itens);
+        String link = LinkExtrato.absoluto(cliente.getTokenExtrato());
+        Optional<Pagamento> pagouParte = saldos.ultimoPagamentoDaDividaAtual(id);
+        String texto;
+        if (pagouParte.isPresent() && config.getModeloMensagemParcial() != null) {
+            // Já pagou uma parte: a mensagem reconhece o pagamento e diz quanto falta de cada item.
+            Pagamento ultimo = pagouParte.get();
+            texto = MensagemCobranca.montar(config.getModeloMensagemParcial(), cliente.getNome(), resumo.saldo(),
+                    resumo.vencimentoMaisAntigo(), config.getChavePix(), link,
+                    MensagemCobranca.listarItensParcial(resumo.emAberto(), vendasPorId),
+                    ultimo.getValor(), ultimo.getData());
+        } else {
+            texto = MensagemCobranca.montar(config.getModeloMensagem(), cliente.getNome(), resumo.saldo(),
+                    resumo.vencimentoMaisAntigo(), config.getChavePix(), link,
+                    MensagemCobranca.listarItens(resumo.emAberto(), vendasPorId, LocalDate.now(relogio)));
+        }
 
         clientes.marcarCobrado(id);
 
