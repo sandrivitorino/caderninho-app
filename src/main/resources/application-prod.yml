@@ -15,3 +15,8 @@ caderninho:
 server:
   # Respeita os cabeçalhos X-Forwarded-* do proxy HTTPS da hospedagem.
   forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        # Em produção o acesso é sempre por HTTPS: o cookie de sessão só viaja criptografado.
+        secure: true

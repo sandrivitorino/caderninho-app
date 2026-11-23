@@ -55,6 +55,8 @@ class PerfilProdTest {
             assertThat(env.getActiveProfiles()).containsExactly("prod");
             assertThat(env.getProperty("caderninho.vapid.public-key")).isEqualTo("chave-publica");
             assertThat(env.getProperty("server.forward-headers-strategy")).isEqualTo("framework");
+            // Em produção o acesso é sempre por HTTPS: o cookie de sessão só pode viajar criptografado.
+            assertThat(env.getProperty("server.servlet.session.cookie.secure")).isEqualTo("true");
 
             // Os usuários vêm das variáveis, e não os padrões de desenvolvimento (mae/mae123).
             MockMvc mvc = MockMvcBuilders.webAppContextSetup((WebApplicationContext) contexto).apply(springSecurity()).build();
