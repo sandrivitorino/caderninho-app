@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Extrato', ~{::main})}">
+<body>
+<main class="conteudo pagina-extrato">
+    <nav class="periodos" aria-label="Período">
+        <a th:each="p : ${periodos}"
+           th:href="${p.name() == 'HOJE'} ? @{/extrato} : @{/extrato(periodo=${p.parametro()})}"
+           th:classappend="${p == extrato.periodo()} ? 'ativo'"
+           th:attr="aria-current=${p == extrato.periodo()} ? 'page'"
+           th:text="${p.rotulo()}">Hoje</a>
+    </nav>
+    <p class="intervalo"
+       th:text="${extrato.inicio() == extrato.fim()} ? ${@fmt.diaSemana(extrato.inicio())}
+                : |${@fmt.data(extrato.inicio())} a ${@fmt.data(extrato.fim())}|">01/11/2026 a 20/11/2026</p>
+
+    <section class="totais" aria-label="Totais do período">
+        <div class="total">
+            <span class="rotulo">Vendido fiado</span>
+            <strong class="valor deve" th:text="${@fmt.dinheiro(extrato.vendido())}">R$ 0,00</strong>
+        </div>
+        <div class="total">
+            <span class="rotulo">Recebido</span>
+            <strong class="valor pago" th:text="${@fmt.dinheiro(extrato.recebido())}">R$ 0,00</strong>
+            <span class="formas" th:unless="${extrato.recebidoPorForma().isEmpty()}">
+                <span th:each="f : ${extrato.recebidoPorForma()}"
+                      th:text="|${f.key.rotulo} ${@fmt.dinheiro(f.value)}|">Pix R$ 0,00</span>
+            </span>
+        </div>
+    </section>
+
+    <p class="vazio" th:if="${extrato.dias().isEmpty()}">Nada lançado neste período.</p>
+
+    <section class="dia" th:each="d : ${extrato.dias()}">
+        <h2 th:text="${@fmt.diaSemana(d.key)}">Sexta, 20/11</h2>
+        <ul class="folha">
+            <li th:each="l : ${d.value}">
+                <a class="movimento editavel" th:href="@{/clientes/{id}(id=${l.clienteId()})}">
+                    <span class="mov-info">
+                        <span class="titulo" th:text="${l.cliente()}">Clara</span>
+                        <span class="detalhe" th:text="${l.descricao()}">linguiça</span>
+                    </span>
+                    <span class="valor" th:classappend="${l.venda()} ? 'deve' : 'pago'"
+                          th:text="${l.venda()} ? |+ ${@fmt.dinheiro(l.valor())}| : |− ${@fmt.dinheiro(l.valor())}|">+ R$ 0,00</span>
+                    <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                </a>
+            </li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

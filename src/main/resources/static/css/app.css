@@ -683,3 +683,57 @@ body.publico { padding-bottom: 0; }
 .item-pagavel .titulo { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .item-pagavel .valor { font-weight: 800; }
 .item-pagavel:has(input:checked) { border-color: var(--bordo); background: var(--bordo-claro); }
+
+/* ---------- Extrato geral ---------- */
+.periodos {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    margin: 0 -1rem;
+    padding: 0.1rem 1rem 0.4rem;
+    scrollbar-width: none;
+}
+.periodos a {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1rem;
+    font-weight: 700;
+    color: var(--tinta);
+    text-decoration: none;
+    background: var(--folha);
+    border: 2px solid var(--linha);
+    border-radius: 999px;
+}
+.periodos a.ativo {
+    color: #fff;
+    background: var(--bordo);
+    border-color: var(--bordo);
+}
+.intervalo { margin: 0.4rem 0 0.9rem; color: var(--apagado); }
+
+.totais {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+}
+.total {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.9rem 1rem;
+    background: var(--folha);
+    border-radius: var(--raio-folha);
+    box-shadow: var(--sombra);
+}
+.total .rotulo { font-size: 0.95rem; }
+.total .valor { font-size: 1.45rem; font-weight: 800; }
+.total .formas { display: flex; flex-direction: column; font-size: 0.85rem; color: var(--apagado); }
+.pagina-extrato .vazio { margin-top: 1.25rem; }
+.pagina-extrato .dia h2 { margin-top: 1.4rem; }
+
+@media (min-width: 900px) {
+    .periodos { margin: 0; padding: 0 0 0.4rem; overflow: visible; }
+    .pagina-extrato { max-width: 48rem; }
+}

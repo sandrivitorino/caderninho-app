@@ -5,6 +5,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
+import java.util.Locale;
 import org.springframework.stereotype.Component;
 
 /**
@@ -16,6 +18,7 @@ public class Formatos {
 
     private static final DateTimeFormatter DIA_MES = DateTimeFormatter.ofPattern("dd/MM");
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final Locale BRASIL = Locale.of("pt", "BR");
 
     private final Clock relogio;
 
@@ -41,6 +44,15 @@ public class Formatos {
     /** "20/11". */
     public String diaMes(LocalDate data) {
         return data == null ? "" : DIA_MES.format(data);
+    }
+
+    /** "Sexta, 20/11". */
+    public String diaSemana(LocalDate data) {
+        if (data == null) {
+            return "";
+        }
+        String nome = data.getDayOfWeek().getDisplayName(TextStyle.FULL, BRASIL).split("-")[0];
+        return Character.toUpperCase(nome.charAt(0)) + nome.substring(1) + ", " + DIA_MES.format(data);
     }
 
     /** "20/11" de um instante, no fuso de Brasília. */
