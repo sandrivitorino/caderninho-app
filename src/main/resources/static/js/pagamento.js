@@ -1,5 +1,6 @@
 // Tela de pagamento:
-// - ao marcar os itens que o cliente está pagando, o valor vira a soma deles;
+// - ao marcar os itens que o cliente está pagando, o valor vira a soma deles
+//   (só se ela não tiver digitado um valor: o que ela digita nunca é trocado);
 // - embaixo do valor, avisa quanto ele vai continuar devendo ("Vai continuar devendo R$ 210,00").
 // (As contas são do Mascaras.somar e Mascaras.restante, testadas em src/test/js/mascaras.test.mjs.)
 (function () {
@@ -16,12 +17,17 @@
     }
   }
 
+  // Último valor que o próprio sistema colocou no campo (o saldo sugerido, depois as somas dos itens).
+  let ultimoAutomatico = campoValor.value;
+
   const caixas = document.querySelectorAll('.itens-pagamento input[type="checkbox"]');
   caixas.forEach((caixa) => caixa.addEventListener('change', () => {
     const marcados = Array.from(caixas).filter((c) => c.checked).map((c) => c.dataset.valor);
     const soma = window.Mascaras.somar(marcados);
-    if (soma !== '') {
-      campoValor.value = soma;
+    const novo = window.Mascaras.valorAoMarcar(campoValor.value, ultimoAutomatico, soma);
+    if (novo !== campoValor.value) {
+      campoValor.value = novo;
+      ultimoAutomatico = novo;
     }
     atualizarAviso();
   }));

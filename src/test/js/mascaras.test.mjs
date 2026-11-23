@@ -92,3 +92,15 @@ test('aviso do pagamento: quanto vai continuar devendo', () => {
   assert.equal(M.restante('1.200,50', '0,50'), 'Vai continuar devendo R$ 1.200,00');
   assert.equal(M.restante('55,00', ''), '');
 });
+
+// Defeito real: ela digitou 350,00, marcou os itens (soma 384,90) e o valor virou 384,90 sem ela ver.
+test('marcar itens nunca troca um valor que ela digitou', () => {
+  // campo vazio ou com o valor que o próprio sistema colocou: recebe a soma
+  assert.equal(M.valorAoMarcar('', '', '384,90'), '384,90');
+  assert.equal(M.valorAoMarcar('52,40', '52,40', '27,34'), '27,34');
+  // valor digitado por ela: fica
+  assert.equal(M.valorAoMarcar('350,00', '384,90', '384,90'), '350,00');
+  assert.equal(M.valorAoMarcar('350,00', '52,40', '384,90'), '350,00');
+  // desmarcou tudo: não apaga o valor
+  assert.equal(M.valorAoMarcar('120,00', '120,00', ''), '120,00');
+});

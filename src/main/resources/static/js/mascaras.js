@@ -92,7 +92,17 @@
     return 'Fica com crédito de R$ ' + dinheiro(String(-diferenca));
   }
 
-  const Mascaras = { telefone, telefoneFinal, dinheiro, dinheiroColado, somar, restante };
+  /**
+   * Valor do pagamento depois de marcar/desmarcar itens.
+   * Só troca pela soma se o campo está vazio ou ainda tem o último valor que o próprio sistema pôs
+   * (o saldo sugerido ou uma soma anterior). Valor digitado por ela nunca é trocado.
+   */
+  function valorAoMarcar(atual, ultimoAutomatico, soma) {
+    if (soma === '') return atual;
+    return atual === '' || atual === ultimoAutomatico ? soma : atual;
+  }
+
+  const Mascaras = { telefone, telefoneFinal, dinheiro, dinheiroColado, somar, restante, valorAoMarcar };
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = Mascaras; // nos testes (Node)
