@@ -10,8 +10,10 @@ import br.com.caderninho.saldo.ResumoCliente;
 import br.com.caderninho.saldo.SaldoService;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -37,11 +39,16 @@ public class ClienteController {
     private final ClienteService clientes;
     private final SaldoService saldos;
     private final LancamentoService lancamentos;
+    private final Clock relogio;
 
-    public ClienteController(ClienteService clientes, SaldoService saldos, LancamentoService lancamentos) {
+    private static final DateTimeFormatter DIA_MES = DateTimeFormatter.ofPattern("dd/MM");
+
+    public ClienteController(ClienteService clientes, SaldoService saldos, LancamentoService lancamentos,
+                             Clock relogio) {
         this.clientes = clientes;
         this.saldos = saldos;
         this.lancamentos = lancamentos;
+        this.relogio = relogio;
     }
 
     /** Uma linha da lista: o link muda quando ela está escolhendo o cliente de uma venda ou pagamento. */
@@ -56,6 +63,11 @@ public class ClienteController {
         LocalDate dataParaOrdem() {
             return doCaderno ? LocalDate.MIN : data;
         }
+    }
+
+    /** Um item que ainda falta pagar: quanto resta e, se já foi pago em parte, o valor original. */
+    public record ItemAberto(Long vendaId, String titulo, LocalDate dataCobranca, BigDecimal restante,
+                             BigDecimal valor, boolean parcial, boolean vencido) {
     }
 
     // ---------- Lista ----------
@@ -186,11 +198,30 @@ public class ClienteController {
     public String pagina(@PathVariable Long id, Model model) {
         Cliente cliente = clienteAtivo(id);
         model.addAttribute("cliente", cliente);
-        model.addAttribute("resumo", saldos.resumo(id));
+        ResumoCliente resumo = saldos.resumo(id);
+        model.addAttribute("resumo", resumo);
+        model.addAttribute("faltaPagar", faltaPagar(id, resumo));
         model.addAttribute("temWhatsApp", TelefoneWhatsApp.normalizar(cliente.getTelefone()).isPresent());
         model.addAttribute("linkExtrato", LinkExtrato.absoluto(cliente.getTokenExtrato()));
         model.addAttribute("movimentos", movimentos(id));
         return "clientes/pagina";
+    }
+
+    /** Só o que ainda falta pagar, na ordem em que os pagamentos vão quitando. */
+    private List<ItemAberto> faltaPagar(Long clienteId, ResumoCliente resumo) {
+        Map<Long, VendaFiado> porId = new java.util.HashMap<>();
+        lancamentos.vendasDoCliente(clienteId).forEach(v -> porId.put(v.getId(), v));
+        LocalDate hoje = LocalDate.now(relogio);
+        List<ItemAberto> itens = new ArrayList<>();
+        for (var aberto : resumo.emAberto()) {
+            VendaFiado v = porId.get(aberto.vendaId());
+            String titulo = v.isDoCaderno()
+                    ? v.titulo("Do caderno")
+                    : DIA_MES.format(v.getDataCompra()) + " " + v.titulo("Venda fiado");
+            itens.add(new ItemAberto(v.getId(), titulo, aberto.dataCobranca(), aberto.restante(), v.getValor(),
+                    aberto.restante().compareTo(v.getValor()) < 0, aberto.dataCobranca().isBefore(hoje)));
+        }
+        return itens;
     }
 
     private List<Movimento> movimentos(Long clienteId) {

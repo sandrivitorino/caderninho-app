@@ -184,6 +184,34 @@ class ClienteControllerTest {
     }
 
     @Test
+    void faltaPagarMostraRestante() throws Exception {
+        Cliente joana = clientes.criar("Joana", null, null);
+        lancamentos.registrarVenda(joana.getId(), new BigDecimal("55.00"), LocalDate.of(2026, 11, 10),
+                LocalDate.of(2026, 11, 15), "Alcatra 3kg", UUID.randomUUID().toString());
+        lancamentos.registrarVenda(joana.getId(), new BigDecimal("64.90"), LocalDate.of(2026, 11, 19),
+                LocalDate.of(2026, 12, 5), "linguiça toscana", UUID.randomUUID().toString());
+        // 55,00 quitam a Alcatra; 12,50 abatem da linguiça, que fica com 52,40.
+        lancamentos.registrarPagamento(joana.getId(), new BigDecimal("67.50"), LocalDate.of(2026, 11, 20),
+                br.com.caderninho.lancamento.FormaPagamento.PIX, UUID.randomUUID().toString(), false);
+
+        String html = mvc.perform(get("/clientes/" + joana.getId())).andReturn().getResponse()
+                .getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        String faltaPagar = html.substring(html.indexOf("Falta pagar"), html.indexOf("Ver itens pagos e pagamentos"));
+
+        assertThat(faltaPagar).contains("linguiça toscana", "R$ 52,40", "(de R$ 64,90)", "vence 05/12")
+                .doesNotContain("Alcatra");
+        assertThat(html).contains("Ver itens pagos e pagamentos (3)");
+    }
+
+    @Test
+    void semDividaNaoListaItens() throws Exception {
+        Cliente joana = clientes.criar("Joana", null, null);
+
+        mvc.perform(get("/clientes/" + joana.getId()))
+                .andExpect(content().string(containsString("Nada para pagar.")));
+    }
+
+    @Test
     void editarCliente() throws Exception {
         Cliente joana = clientes.criar("Joana", null, null);
 

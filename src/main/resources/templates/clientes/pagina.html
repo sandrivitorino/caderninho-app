@@ -46,27 +46,49 @@
         </form>
     </details>
 
-    <h2>Histórico</h2>
-    <p class="vazio" th:if="${movimentos.isEmpty()}">Nada lançado ainda.</p>
-    <ul class="folha" th:unless="${movimentos.isEmpty()}">
-        <li th:each="m : ${movimentos}">
-            <a class="movimento editavel" th:href="@{${m.editarUrl()}}"
-               th:attr="aria-label=|Editar ${m.titulo()}|">
+    <h2>Falta pagar</h2>
+    <p class="vazio" th:if="${faltaPagar.isEmpty()}">Nada para pagar.</p>
+    <ul class="folha" th:unless="${faltaPagar.isEmpty()}">
+        <li th:each="i : ${faltaPagar}">
+            <a class="movimento editavel" th:href="@{/vendas/{id}/editar(id=${i.vendaId()})}"
+               th:attr="aria-label=|Editar ${i.titulo()}|">
                 <span class="mov-info">
-                    <span class="titulo" th:text="${m.titulo()}">Venda fiado</span>
-                    <span class="detalhe">
-                        <span th:unless="${m.doCaderno()}" th:text="${@fmt.data(m.data())}">20/11/2026</span>
-                        <span th:if="${m.venda()}"
-                              th:text="${m.doCaderno()} ? |cobrar em ${@fmt.diaMes(m.dataCobranca())}| : |· cobrar em ${@fmt.diaMes(m.dataCobranca())}|">· cobrar em 27/11</span>
-                        <span th:unless="${m.venda()}" th:text="|· ${m.forma()}|">· Pix</span>
-                    </span>
+                    <span class="titulo" th:text="${i.titulo()}">19/11 linguiça toscana</span>
+                    <span class="detalhe" th:classappend="${i.vencido()} ? 'vencido'"
+                          th:text="${i.vencido()} ? |venceu ${@fmt.diaMes(i.dataCobranca())}| : |vence ${@fmt.diaMes(i.dataCobranca())}|">vence 05/12</span>
                 </span>
-                <span class="valor" th:classappend="${m.venda()} ? 'deve' : 'pago'"
-                      th:text="${m.venda()} ? ${@fmt.dinheiro(m.valor())} : |− ${@fmt.dinheiro(m.valor())}|">R$ 0,00</span>
+                <span class="valor-item">
+                    <span class="valor deve" th:text="${@fmt.dinheiro(i.restante())}">R$ 52,40</span>
+                    <span class="valor-original" th:if="${i.parcial()}"
+                          th:text="|(de ${@fmt.dinheiro(i.valor())})|">(de R$ 64,90)</span>
+                </span>
                 <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
             </a>
         </li>
     </ul>
+
+    <details class="mais historico-completo" th:unless="${movimentos.isEmpty()}">
+        <summary th:text="|Ver itens pagos e pagamentos (${movimentos.size()})|">Ver itens pagos e pagamentos (6)</summary>
+        <ul class="folha" th:unless="${movimentos.isEmpty()}">
+            <li th:each="m : ${movimentos}">
+                <a class="movimento editavel" th:href="@{${m.editarUrl()}}"
+                   th:attr="aria-label=|Editar ${m.titulo()}|">
+                    <span class="mov-info">
+                        <span class="titulo" th:text="${m.titulo()}">Venda fiado</span>
+                        <span class="detalhe">
+                            <span th:unless="${m.doCaderno()}" th:text="${@fmt.data(m.data())}">20/11/2026</span>
+                            <span th:if="${m.venda()}"
+                                  th:text="${m.doCaderno()} ? |cobrar em ${@fmt.diaMes(m.dataCobranca())}| : |· cobrar em ${@fmt.diaMes(m.dataCobranca())}|">· cobrar em 27/11</span>
+                            <span th:unless="${m.venda()}" th:text="|· ${m.forma()}|">· Pix</span>
+                        </span>
+                    </span>
+                    <span class="valor" th:classappend="${m.venda()} ? 'deve' : 'pago'"
+                          th:text="${m.venda()} ? ${@fmt.dinheiro(m.valor())} : |− ${@fmt.dinheiro(m.valor())}|">R$ 0,00</span>
+                    <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                </a>
+            </li>
+        </ul>
+    </details>
 </main>
 </body>
 </html>
