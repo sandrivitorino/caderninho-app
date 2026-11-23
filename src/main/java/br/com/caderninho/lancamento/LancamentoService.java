@@ -3,6 +3,7 @@ package br.com.caderninho.lancamento;
 import br.com.caderninho.cliente.ClienteService;
 import br.com.caderninho.historico.HistoricoService;
 import br.com.caderninho.saldo.SaldoService;
+import br.com.caderninho.saldo.VendaEmAberto;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -182,6 +183,31 @@ public class LancamentoService {
             pagamento.setVendasQuitadas(vendasQuitadas);
             historico.registrar(PAGAMENTO, id, HistoricoService.EDITOU, antes, pagamento.retrato());
             return pagamento;
+        });
+    }
+
+    /**
+     * "Cobrar o resto em": os itens que já venceram (ou vencem hoje) e continuam em aberto passam a ter
+     * a nova data de cobrança. Compras que ainda não venceram ficam como estão. Devolve quantos mudaram.
+     */
+    public int remarcarVencidos(Long clienteId, LocalDate novaData) {
+        if (novaData == null || novaData.isBefore(hoje())) {
+            throw new IllegalArgumentException("Escolha uma data de hoje em diante");
+        }
+        return transacao.execute(status -> {
+            LocalDate hoje = hoje();
+            int mudaram = 0;
+            for (VendaEmAberto aberto : saldos.resumo(clienteId).emAberto()) {
+                if (aberto.dataCobranca().isAfter(hoje)) {
+                    continue; // ainda não venceu: mantém o combinado
+                }
+                VendaFiado venda = obterVenda(aberto.vendaId());
+                Map<String, Object> antes = venda.retrato();
+                venda.setDataCobranca(novaData);
+                historico.registrar(VENDA, venda.getId(), HistoricoService.EDITOU, antes, venda.retrato());
+                mudaram++;
+            }
+            return mudaram;
         });
     }
 

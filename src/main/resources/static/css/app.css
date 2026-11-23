@@ -755,3 +755,6 @@ body.publico { padding-bottom: 0; }
 .historico-completo { margin-top: 1.25rem; }
 .historico-completo .folha { margin-top: 0.4rem; }
 .aviso-restante { margin: 0.1rem 0 0; min-height: 1.4em; font-weight: 700; color: var(--apagado); }
+
+/* ---------- Cobrar o resto ---------- */
+.destaque-faltando { font-size: 1.2rem; font-weight: 800; margin: 0 0 1rem; }

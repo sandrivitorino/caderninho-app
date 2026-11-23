@@ -204,9 +204,60 @@ class LancamentoControllerTest {
                         .param("forma", "PIX")
                         .param("vendas", linguica.getId().toString())
                         .param("chaveEnvio", UUID.randomUUID().toString()))
-                .andExpect(redirectedUrl("/clientes/" + maria.getId()));
+                // a Alcatra continua vencida: o app pergunta quando cobrar o resto
+                .andExpect(redirectedUrl("/clientes/" + maria.getId() + "/cobrar-resto"));
 
         assertThat(saldos.resumo(maria.getId()).emAberto()).extracting(v -> v.vendaId()).containsExactly(alcatra.getId());
+    }
+
+    @Test
+    void pagamentoParcialPerguntaCobrarResto() throws Exception {
+        VendaFiado picanha = vender("100.00", "picanha"); // venceu 17/11; hoje é 20/11
+
+        mvc.perform(post("/pagamentos").with(csrf())
+                        .param("clienteId", maria.getId().toString())
+                        .param("valor", "40,00")
+                        .param("forma", "PIX")
+                        .param("chaveEnvio", UUID.randomUUID().toString()))
+                .andExpect(redirectedUrl("/clientes/" + maria.getId() + "/cobrar-resto"));
+
+        mvc.perform(get("/clientes/" + maria.getId() + "/cobrar-resto"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Ficou faltando R$ 60,00")))
+                .andExpect(content().string(containsString("Em 7 dias")))
+                .andExpect(content().string(containsString("value=\"2026-11-27\"")))
+                .andExpect(content().string(containsString("Manter as datas como estão")));
+
+        mvc.perform(post("/clientes/" + maria.getId() + "/cobrar-resto").with(csrf()).param("atalho", "2026-11-27"))
+                .andExpect(redirectedUrl("/clientes/" + maria.getId()));
+        assertThat(lancamentos.obterVenda(picanha.getId()).getDataCobranca()).isEqualTo(LocalDate.of(2026, 11, 27));
+    }
+
+    @Test
+    void cobrarRestoComDataDigitada() throws Exception {
+        VendaFiado picanha = vender("100.00", "picanha");
+
+        mvc.perform(post("/clientes/" + maria.getId() + "/cobrar-resto").with(csrf()).param("novaData", "2026-12-15"))
+                .andExpect(redirectedUrl("/clientes/" + maria.getId()));
+        assertThat(lancamentos.obterVenda(picanha.getId()).getDataCobranca()).isEqualTo(LocalDate.of(2026, 12, 15));
+
+        mvc.perform(post("/clientes/" + maria.getId() + "/cobrar-resto").with(csrf()).param("novaData", "2026-11-01"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Escolha uma data de hoje em diante")));
+    }
+
+    @Test
+    void quitouOsVencidosNaoPergunta() throws Exception {
+        vender("100.00", "picanha"); // vencida
+        lancamentos.registrarVenda(maria.getId(), new BigDecimal("50"), LocalDate.of(2026, 11, 19),
+                LocalDate.of(2026, 11, 30), "alcatra", UUID.randomUUID().toString()); // ainda não venceu
+
+        mvc.perform(post("/pagamentos").with(csrf())
+                        .param("clienteId", maria.getId().toString())
+                        .param("valor", "100,00")
+                        .param("forma", "PIX")
+                        .param("chaveEnvio", UUID.randomUUID().toString()))
+                .andExpect(redirectedUrl("/clientes/" + maria.getId()));
     }
 
     @Test

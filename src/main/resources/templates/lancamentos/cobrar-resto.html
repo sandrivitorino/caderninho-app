@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Cobrar o resto', ~{::main})}">
+<body>
+<main class="conteudo">
+    <p class="aviso">Pagamento salvo ✔</p>
+    <p class="cliente-escolhido">
+        Cliente: <strong th:text="${cliente.nome}">Maria</strong>
+    </p>
+    <p class="destaque-faltando"
+       th:text="|Ficou faltando ${@fmt.dinheiro(faltando)} do que já venceu.|">Ficou faltando R$ 60,00 do que já venceu.</p>
+    <p class="aviso erro" th:if="${erro}" th:text="${erro}">Erro</p>
+
+    <form method="post" class="formulario" th:action="@{/clientes/{id}/cobrar-resto(id=${cliente.id})}">
+        <!-- Botão invisível: o Enter do teclado salva a data digitada, em vez de escolher um atalho. -->
+        <button type="submit" class="padrao-oculto" tabindex="-1" aria-hidden="true">Salvar</button>
+
+        <fieldset class="grupo">
+            <legend>Cobrar o resto em:</legend>
+            <div class="atalhos">
+                <button type="submit" name="atalho" class="botao" th:each="a : ${atalhos}" th:value="${a.data()}">
+                    <span th:text="${a.rotulo()}">Em 7 dias</span>
+                    <small th:text="${@fmt.diaMes(a.data())}">27/11</small>
+                </button>
+            </div>
+            <label for="novaData">Ou escolha a data</label>
+            <input id="novaData" name="novaData" type="date" th:min="${hoje}">
+            <button type="submit" class="botao principal">Salvar</button>
+        </fieldset>
+    </form>
+
+    <a class="botao largo" th:href="@{/clientes/{id}(id=${cliente.id})}">Manter as datas como estão</a>
+</main>
+</body>
+</html>

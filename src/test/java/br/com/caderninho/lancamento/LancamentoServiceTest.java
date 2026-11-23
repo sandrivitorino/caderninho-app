@@ -154,6 +154,33 @@ class LancamentoServiceTest {
     }
 
     @Test
+    void remarcarMudaSoOsVencidos() {
+        LocalDate hoje = LocalDate.now(relogio);
+        VendaFiado vencida = lancamentos.registrarVenda(maria.getId(), reais("80"), hoje.minusDays(10),
+                hoje.minusDays(5), "alcatra", chave());
+        VendaFiado venceHoje = lancamentos.registrarVenda(maria.getId(), reais("20"), hoje.minusDays(3),
+                hoje, "frango", chave());
+        VendaFiado futura = lancamentos.registrarVenda(maria.getId(), reais("50"), hoje.minusDays(1),
+                hoje.plusDays(12), "linguiça", chave());
+
+        int mudou = lancamentos.remarcarVencidos(maria.getId(), hoje.plusDays(7));
+
+        assertThat(mudou).isEqualTo(2);
+        assertThat(lancamentos.obterVenda(vencida.getId()).getDataCobranca()).isEqualTo(hoje.plusDays(7));
+        assertThat(lancamentos.obterVenda(venceHoje.getId()).getDataCobranca()).isEqualTo(hoje.plusDays(7));
+        assertThat(lancamentos.obterVenda(futura.getId()).getDataCobranca()).isEqualTo(hoje.plusDays(12));
+        assertThat(historico.findAll().stream()
+                .filter(h -> h.getEntidade().equals("VendaFiado") && h.getAcao().equals("EDITOU"))).hasSize(2);
+    }
+
+    @Test
+    void remarcarDataPassadaFalha() {
+        assertThatThrownBy(() -> lancamentos.remarcarVencidos(maria.getId(), LocalDate.now(relogio).minusDays(1)))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Escolha uma data de hoje em diante");
+    }
+
+    @Test
     void pagamentoReenviadoNaoDuplicaNemPedeConfirmacao() {
         vender("50.00");
         String chave = chave();

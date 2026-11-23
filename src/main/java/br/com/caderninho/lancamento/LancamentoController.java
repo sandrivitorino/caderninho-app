@@ -201,6 +201,10 @@ public class LancamentoController {
         }
         try {
             lancamentos.registrarPagamento(clienteId, valorOk, data, forma, chaveEnvio, confirmouExcedente, itens);
+            // Sobrou algo que já venceu? Pergunta quando cobrar o resto.
+            if (saldos.resumo(clienteId).valorVencido().signum() > 0) {
+                return "redirect:/clientes/" + clienteId + "/cobrar-resto";
+            }
             return "redirect:/clientes/" + clienteId;
         } catch (PagamentoExcedeSaldoException excede) {
             model.addAttribute("cliente", cliente);
@@ -287,6 +291,47 @@ public class LancamentoController {
                     marcados.contains(v.getId())));
         }
         return itens;
+    }
+
+    // =================== Cobrar o resto ===================
+
+    /** Depois de um pagamento que não quitou o que estava vencido: "Cobrar o resto em". */
+    @GetMapping("/clientes/{id}/cobrar-resto")
+    public String cobrarRestoFormulario(@PathVariable Long id, Model model) {
+        Cliente cliente = clienteAtivo(id);
+        BigDecimal faltando = saldos.resumo(id).valorVencido();
+        if (faltando.signum() <= 0) {
+            return "redirect:/clientes/" + id;
+        }
+        prepararCobrarResto(model, cliente, faltando, null);
+        return "lancamentos/cobrar-resto";
+    }
+
+    @PostMapping("/clientes/{id}/cobrar-resto")
+    public String cobrarResto(@PathVariable Long id,
+                              @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate atalho,
+                              @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate novaData,
+                              Model model) {
+        Cliente cliente = clienteAtivo(id);
+        try {
+            LocalDate data = atalho != null ? atalho : novaData;
+            if (data == null) {
+                throw new IllegalArgumentException("Escolha quando cobrar");
+            }
+            lancamentos.remarcarVencidos(id, data);
+            return "redirect:/clientes/" + id;
+        } catch (IllegalArgumentException erro) {
+            prepararCobrarResto(model, cliente, saldos.resumo(id).valorVencido(), erro.getMessage());
+            return "lancamentos/cobrar-resto";
+        }
+    }
+
+    private void prepararCobrarResto(Model model, Cliente cliente, BigDecimal faltando, String erro) {
+        model.addAttribute("cliente", cliente);
+        model.addAttribute("faltando", faltando);
+        model.addAttribute("atalhos", atalhos(hoje()));
+        model.addAttribute("hoje", hoje());
+        model.addAttribute("erro", erro);
     }
 
     // =================== Apoio ===================
