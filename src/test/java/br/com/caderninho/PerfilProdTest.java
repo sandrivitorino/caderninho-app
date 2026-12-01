@@ -5,12 +5,17 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.env.YamlPropertySourceLoader;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.env.Environment;
+import org.springframework.core.env.MapPropertySource;
+import org.springframework.core.env.StandardEnvironment;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -44,7 +49,7 @@ class PerfilProdTest {
         return new SpringApplicationBuilder(CaderninhoApplication.class)
                 .profiles("prod")
                 .properties(variaveis)
-                .properties("server.port=0", "caderninho.agendamento.ativo=false")
+                .properties("PORT=0", "caderninho.agendamento.ativo=false")
                 .run();
     }
 
@@ -55,6 +60,8 @@ class PerfilProdTest {
             assertThat(env.getActiveProfiles()).containsExactly("prod");
             assertThat(env.getProperty("caderninho.vapid.public-key")).isEqualTo("chave-publica");
             assertThat(env.getProperty("server.forward-headers-strategy")).isEqualTo("framework");
+            // A hospedagem informa a porta na variável PORT.
+            assertThat(env.getProperty("server.port")).isEqualTo("0");
             // Em produção o acesso é sempre por HTTPS: o cookie de sessão só pode viajar criptografado.
             assertThat(env.getProperty("server.servlet.session.cookie.secure")).isEqualTo("true");
 
@@ -65,6 +72,38 @@ class PerfilProdTest {
             mvc.perform(formLogin().user("mae").password("mae123"))
                     .andExpect(org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated());
         }
+    }
+
+    @Test
+    void enderecoDoBancoMontadoPorPartesQuandoNaoHaDatabaseUrl() throws Exception {
+        StandardEnvironment env = ambienteDeProducao(Map.of(
+                "DATABASE_HOST", "dpg-exemplo", "DATABASE_PORT", "6543", "DATABASE_NAME", "caderninho"));
+
+        assertThat(env.getProperty("spring.datasource.url")).isEqualTo("jdbc:postgresql://dpg-exemplo:6543/caderninho");
+    }
+
+    @Test
+    void databaseUrlTemPrioridadeSobreAsPartes() throws Exception {
+        StandardEnvironment env = ambienteDeProducao(Map.of(
+                "DATABASE_URL", "jdbc:postgresql://outro:5432/banco", "DATABASE_HOST", "dpg-exemplo", "DATABASE_NAME", "x"));
+
+        assertThat(env.getProperty("spring.datasource.url")).isEqualTo("jdbc:postgresql://outro:5432/banco");
+    }
+
+    @Test
+    void portaDoBancoPadrao5432() throws Exception {
+        StandardEnvironment env = ambienteDeProducao(Map.of("DATABASE_HOST", "dpg-exemplo", "DATABASE_NAME", "caderninho"));
+
+        assertThat(env.getProperty("spring.datasource.url")).isEqualTo("jdbc:postgresql://dpg-exemplo:5432/caderninho");
+    }
+
+    /** Lê o application-prod.yml com as variáveis dadas, sem subir a aplicação nem conectar no banco. */
+    private static StandardEnvironment ambienteDeProducao(Map<String, Object> variaveis) throws IOException {
+        StandardEnvironment env = new StandardEnvironment();
+        env.getPropertySources().addFirst(new MapPropertySource("variaveis", variaveis));
+        new YamlPropertySourceLoader().load("prod", new ClassPathResource("application-prod.yml"))
+                .forEach(env.getPropertySources()::addLast);
+        return env;
     }
 
     @Test

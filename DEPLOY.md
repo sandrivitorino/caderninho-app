@@ -21,6 +21,7 @@ Todas são **obrigatórias** no perfil `prod`. Se faltar alguma, a aplicação n
 | Variável | O que é | Exemplo |
 |---|---|---|
 | `DATABASE_URL` | Endereço JDBC do PostgreSQL | `jdbc:postgresql://host:5432/caderninho` |
+| `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME` | Alternativa ao `DATABASE_URL`: o endereço é montado a partir das partes (porta padrão 5432) | `dpg-xxxx`, `5432`, `caderninho` |
 | `DATABASE_USERNAME` | Usuário do banco | `caderninho` |
 | `DATABASE_PASSWORD` | Senha do banco | (gerada pela hospedagem) |
 | `CADERNINHO_USUARIO` | Login da conta do açougue | `acougue` |
@@ -45,6 +46,20 @@ Ele imprime duas linhas, `VAPID_PUBLIC_KEY=...` e `VAPID_PRIVATE_KEY=...`. Copie
 A chave privada nunca deve ir para o Git.
 
 ## 3. Publicar
+
+### No Render (Blueprint)
+
+O arquivo `render.yaml` cria o servidor e o banco já conectados. As variáveis do banco
+(`DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`) e a
+`CADERNINHO_REMEMBER_KEY` são preenchidas pelo próprio Render.
+
+1. No painel do Render: **New → Blueprint** e escolha este repositório.
+2. Preencha as variáveis pedidas: usuários e senhas, e as chaves VAPID (ver acima).
+3. **Apply**. O primeiro build leva alguns minutos.
+
+No plano gratuito o servidor "dorme" depois de um tempo sem acesso (o primeiro acesso seguinte é lento)
+e as notificações agendadas não saem enquanto ele dorme. O banco gratuito expira após 30 dias, com
+14 dias para passar a um plano pago sem perder os dados. Para uso diário, mude os dois para planos pagos.
 
 ### Com Docker
 

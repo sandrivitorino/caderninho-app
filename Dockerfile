@@ -20,4 +20,4 @@ COPY --from=build /app/target/caderninho-*.jar app.jar
 USER caderninho
 
 EXPOSE 8080
-ENTRYPOINT ["java", "-Dspring.profiles.active=prod", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=60", "-Dspring.profiles.active=prod", "-jar", "/app/app.jar"]

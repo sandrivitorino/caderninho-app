@@ -1,0 +1,54 @@
+# Blueprint do Render: cria o servidor web (Docker) e o banco PostgreSQL já ligados entre si.
+# Os valores com "sync: false" são pedidos no painel na hora de criar (senhas e chaves nunca ficam no repositório).
+services:
+  - type: web
+    name: caderninho
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: main
+    healthCheckPath: /login
+    envVars:
+      - key: DATABASE_HOST
+        fromDatabase:
+          name: caderninho-db
+          property: host
+      - key: DATABASE_PORT
+        fromDatabase:
+          name: caderninho-db
+          property: port
+      - key: DATABASE_NAME
+        fromDatabase:
+          name: caderninho-db
+          property: database
+      - key: DATABASE_USERNAME
+        fromDatabase:
+          name: caderninho-db
+          property: user
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: caderninho-db
+          property: password
+      - key: CADERNINHO_REMEMBER_KEY
+        generateValue: true
+      - key: CADERNINHO_USUARIO
+        sync: false
+      - key: CADERNINHO_SENHA
+        sync: false
+      - key: CADERNINHO_ADMIN_USUARIO
+        sync: false
+      - key: CADERNINHO_ADMIN_SENHA
+        sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false
+
+databases:
+  - name: caderninho-db
+    plan: free
+    region: virginia
+    databaseName: caderninho
+    user: caderninho

@@ -1,7 +1,9 @@
 # Perfil de produção: PostgreSQL configurado por variáveis de ambiente.
 spring:
   datasource:
-    url: ${DATABASE_URL}
+    # DATABASE_URL (formato JDBC) ou, na falta dele, o endereço montado a partir das partes
+    # que hospedagens como o Render fornecem separadamente.
+    url: ${DATABASE_URL:jdbc:postgresql://${DATABASE_HOST}:${DATABASE_PORT:5432}/${DATABASE_NAME}}
     username: ${DATABASE_USERNAME}
     password: ${DATABASE_PASSWORD}
 
@@ -13,6 +15,8 @@ caderninho:
     subject: ${VAPID_SUBJECT}
 
 server:
+  # A hospedagem informa a porta na variável PORT.
+  port: ${PORT:8080}
   # Respeita os cabeçalhos X-Forwarded-* do proxy HTTPS da hospedagem.
   forward-headers-strategy: framework
   servlet:
