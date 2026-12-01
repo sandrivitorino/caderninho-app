@@ -33,7 +33,7 @@ O açougue controlava tudo num caderno de papel: quem comprou, quanto deve e qua
 - **Regra de saldo isolada** em `CalculadoraSaldo`, uma classe sem Spring e sem banco. Os pagamentos quitam os itens escolhidos e o restante quita as compras mais antigas primeiro.
 - **Idempotência nos formulários**: cada envio leva uma chave única com restrição `UNIQUE` no banco. Um toque duplo em "Salvar" em conexão lenta não cria duas vendas.
 - **Post/Redirect/Get** em todos os formulários, e as telas funcionam mesmo sem JavaScript: o JS só melhora a experiência (máscaras, atalhos, abrir o WhatsApp direto).
-- **Segurança**: BCrypt, CSRF, "lembrar de mim" com token assinado em SHA-256, cookie de sessão `Secure` em produção, área `/admin` restrita por perfil, credenciais e chaves só por variáveis de ambiente, e validação de redirecionamentos contra *open redirect*.
+- **Segurança**: BCrypt, limite de tentativas de login por IP (5 erros em 15 minutos bloqueiam por 15 minutos), CSRF, "lembrar de mim" com token assinado em SHA-256, cookie de sessão `Secure` em produção, área `/admin` restrita por perfil, credenciais e chaves só por variáveis de ambiente, e validação de redirecionamentos contra *open redirect*.
 
 ## Estrutura
 

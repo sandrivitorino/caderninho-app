@@ -1,8 +1,11 @@
 package br.com.caderninho.seguranca;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -15,6 +18,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -53,8 +57,37 @@ class SegurancaTest {
     }
 
     @Test
+    void cincoSenhasErradasBloqueiamAteASenhaCerta() throws Exception {
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(login("senha-errada", "10.0.0.5")).andExpect(redirectedUrl("/login?error"));
+        }
+
+        mvc.perform(login("mae123", "10.0.0.5"))
+                .andExpect(redirectedUrl("/login?bloqueado"))
+                .andExpect(unauthenticated());
+        mvc.perform(login("mae123", "10.0.0.6")).andExpect(authenticated().withUsername("mae"));
+    }
+
+    @Test
+    void telaDeLoginAvisaDoBloqueio() throws Exception {
+        mvc.perform(get("/login").param("bloqueado", ""))
+                .andExpect(content().string(containsString("Muitas tentativas erradas. Tente de novo em 15 minutos.")));
+    }
+
+    @Test
     @WithMockUser(roles = "USUARIO")
     void adminSoParaAdmin() throws Exception {
         mvc.perform(get("/admin/historico")).andExpect(status().isForbidden());
+    }
+
+    private static MockHttpServletRequestBuilder login(String senha, String ip) {
+        return post("/login")
+                .param("username", "mae")
+                .param("password", senha)
+                .with(csrf())
+                .with(requisicao -> {
+                    requisicao.setRemoteAddr(ip);
+                    return requisicao;
+                });
     }
 }

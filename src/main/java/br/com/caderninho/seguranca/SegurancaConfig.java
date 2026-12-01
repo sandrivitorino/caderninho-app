@@ -11,13 +11,18 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AuthenticationFailureHandler;
+import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.SimpleUrlAuthenticationFailureHandler;
+import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
 import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices.RememberMeTokenAlgorithm;
 
 /**
  * Quem pode entrar e onde.
  * - Conta do açougue (role USUARIO) e conta do administrador (roles USUARIO e ADMIN).
- * - Login por formulário próprio, com "lembrar de mim" por 90 dias.
+ * - Login por formulário próprio, com "lembrar de mim" por 90 dias e limite de tentativas por IP.
  * - /admin/** só para ADMIN; arquivos estáticos e o extrato público (/e/**) sem login.
  */
 @Configuration
@@ -52,16 +57,39 @@ public class SegurancaConfig {
     }
 
     @Bean
-    public SecurityFilterChain filtros(HttpSecurity http, TokenBasedRememberMeServices lembrarDeMim) throws Exception {
+    public SecurityFilterChain filtros(HttpSecurity http, TokenBasedRememberMeServices lembrarDeMim,
+                                       TentativasLogin tentativas) throws Exception {
         http
             .authorizeHttpRequests(regras -> regras
                 .requestMatchers("/login", "/css/**", "/js/**", "/icones/**", "/fontes/**", "/manifest.json", "/sw.js", "/e/**", "/error")
                     .permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated())
-            .formLogin(login -> login.loginPage("/login").defaultSuccessUrl("/", true).permitAll())
+            .addFilterBefore(new BloqueioLoginFilter(tentativas), UsernamePasswordAuthenticationFilter.class)
+            .formLogin(login -> login
+                .loginPage("/login")
+                .successHandler(aoAcertar(tentativas))
+                .failureHandler(aoErrar(tentativas))
+                .permitAll())
             .rememberMe(lembrar -> lembrar.rememberMeServices(lembrarDeMim))
             .logout(sair -> sair.logoutSuccessUrl("/login?saiu"));
         return http.build();
+    }
+
+    private static AuthenticationSuccessHandler aoAcertar(TentativasLogin tentativas) {
+        SimpleUrlAuthenticationSuccessHandler paraInicio = new SimpleUrlAuthenticationSuccessHandler("/");
+        paraInicio.setAlwaysUseDefaultTargetUrl(true);
+        return (request, response, autenticacao) -> {
+            tentativas.acertou(request.getRemoteAddr());
+            paraInicio.onAuthenticationSuccess(request, response, autenticacao);
+        };
+    }
+
+    private static AuthenticationFailureHandler aoErrar(TentativasLogin tentativas) {
+        SimpleUrlAuthenticationFailureHandler paraLogin = new SimpleUrlAuthenticationFailureHandler("/login?error");
+        return (request, response, erro) -> {
+            tentativas.falhou(request.getRemoteAddr());
+            paraLogin.onAuthenticationFailure(request, response, erro);
+        };
     }
 }

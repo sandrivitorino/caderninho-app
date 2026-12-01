@@ -8,6 +8,7 @@
         <p class="nome-acougue">Caderninho do <span>Açougue do Cici</span></p>
     </div>
     <p class="aviso erro" th:if="${param.error}">Usuário ou senha incorretos.</p>
+    <p class="aviso erro" th:if="${param.bloqueado}">Muitas tentativas erradas. Tente de novo em 15 minutos.</p>
     <p class="aviso" th:if="${param.saiu}">Você saiu.</p>
     <form method="post" th:action="@{/login}" class="formulario" id="form-entrar">
         <label for="username">Usuário</label>
