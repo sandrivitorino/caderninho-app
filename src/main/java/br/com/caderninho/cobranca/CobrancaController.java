@@ -33,9 +33,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.view.RedirectView;
 
 /**
- * Cobrança: o botão "Cobrar" abre o WhatsApp dela já na conversa do cliente, com a mensagem pronta
- * (ela só aperta enviar; nada é enviado automaticamente), e depois pergunta "Você enviou?".
- * Também o "Já cobrei → como foi?", para quando ela cobra pessoalmente.
+ * Cobrança pelo WhatsApp: abre a conversa do cliente com a mensagem pronta (o envio é sempre manual)
+ * e depois confirma se ela foi enviada. Também registra cobranças feitas pessoalmente.
  */
 @Controller
 public class CobrancaController {
@@ -58,9 +57,8 @@ public class CobrancaController {
     }
 
     /**
-     * Monta a mensagem e abre o WhatsApp na conversa do cliente. Não marca nada: o link do WhatsApp
-     * não diz se a mensagem foi enviada, então ela confirma depois em "Você enviou?".
-     * (Caminho sem JavaScript; com JavaScript o botão usa /whatsapp/link, que abre o app direto.)
+     * Caminho sem JavaScript: redireciona para o WhatsApp. Não registra a cobrança, porque o link
+     * não informa se a mensagem foi enviada; a confirmação vem na tela seguinte.
      */
     @GetMapping("/clientes/{id}/whatsapp")
     public RedirectView whatsapp(@PathVariable Long id,
@@ -81,9 +79,8 @@ public class CobrancaController {
     }
 
     /**
-     * O link da cobrança, para o botão abrir o WhatsApp no próprio toque (js/cobrar.js): assim o celular
-     * vai direto para a conversa, sem a página do WhatsApp com "Abrir app". Vazio (204) quando não dá
-     * para cobrar; aí o botão segue o caminho normal, que mostra o aviso.
+     * Link da cobrança para o js/cobrar.js abrir no mesmo gesto do toque, o que leva o celular direto
+     * ao app do WhatsApp. Responde 204 quando não há o que cobrar.
      */
     @GetMapping(value = "/clientes/{id}/whatsapp/link", produces = "text/plain;charset=UTF-8")
     @ResponseBody
@@ -125,10 +122,7 @@ public class CobrancaController {
         return Optional.of(MensagemCobranca.linkWhatsApp(numero.get(), texto, aparelho));
     }
 
-    /**
-     * "Já cobrei": ela cobrou pessoalmente (ou por outro meio). Só marca "cobrado em" hoje, sem abrir o WhatsApp,
-     * e volta para a tela de onde veio (Hoje ou a página do cliente).
-     */
+    /** Registra uma cobrança feita fora do app e volta para a tela de origem. */
     @PostMapping("/clientes/{id}/ja-cobrei")
     public RedirectView jaCobrei(@PathVariable Long id, @RequestParam(required = false) String voltar,
                                  RedirectAttributes redirect) {
@@ -145,9 +139,7 @@ public class CobrancaController {
         return "cobranca/confirmar-envio";
     }
 
-    // ---------- "Já cobrei → como foi?" ----------
-
-    /** Depois de cobrar pessoalmente: "E aí, como foi?" (pagou / vai pagar outro dia / ainda não respondeu). */
+    /** Resultado da cobrança: pagou, vai pagar outro dia ou ainda não respondeu. */
     @GetMapping("/clientes/{id}/como-foi")
     public String comoFoi(@PathVariable Long id, @RequestParam(required = false) String voltar, Model model) {
         prepararComoFoi(model, clientes.obter(id), voltar, null);

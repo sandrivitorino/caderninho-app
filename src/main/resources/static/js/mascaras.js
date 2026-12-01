@@ -95,7 +95,7 @@
   /**
    * Valor do pagamento depois de marcar/desmarcar itens.
    * Só troca pela soma se o campo está vazio ou ainda tem o último valor que o próprio sistema pôs
-   * (o saldo sugerido ou uma soma anterior). Valor digitado por ela nunca é trocado.
+   * (o saldo sugerido ou uma soma anterior). Valor digitado à mão nunca é sobrescrito.
    */
   function valorAoMarcar(atual, ultimoAutomatico, soma) {
     if (soma === '') return atual;

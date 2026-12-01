@@ -12,7 +12,6 @@ public final class Dinheiro {
     private Dinheiro() {
     }
 
-    /** "R$ 1.230,00". */
     public static String formatar(BigDecimal valor) {
         // NumberFormat não é seguro para várias threads ao mesmo tempo, então criamos um por chamada.
         String texto = NumberFormat.getCurrencyInstance(BRASIL).format(valor);

@@ -68,12 +68,12 @@ public class ClienteService {
         return cliente;
     }
 
-    /** Guarda quando ela tocou em "Cobrar", para não cobrar a mesma pessoa duas vezes no dia. */
+    /** Registra o momento da cobrança, para evitar cobrar o mesmo cliente duas vezes no dia. */
     public void marcarCobrado(Long id) {
         obter(id).setCobradoEm(relogio.instant());
     }
 
-    /** "Já cobrei → Vai pagar outro dia": marca a cobrança de hoje e guarda o dia combinado (com histórico). */
+    /** Marca a cobrança de hoje e guarda a data combinada para o pagamento. */
     public void registrarCombinado(Long id, LocalDate data) {
         Cliente cliente = obter(id);
         Map<String, Object> antes = cliente.retrato();

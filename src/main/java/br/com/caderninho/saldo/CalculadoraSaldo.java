@@ -12,11 +12,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * O coração do fiado: calcula saldo e o que está vencido.
+ * Calcula o saldo e o valor vencido de um cliente.
  *
- * Regra: se ela marcou os itens de um pagamento, ele quita esses itens; o resto (e os pagamentos
- * sem itens) quita primeiro as vendas mais antigas (dívida do caderno, depois por data da compra).
- * Classe pura (sem Spring nem banco), por isso é fácil de testar.
+ * Pagamentos com itens marcados quitam esses itens; a sobra, e os pagamentos sem itens, quitam
+ * primeiro as vendas mais antigas (dívida do caderno, depois por data da compra).
  */
 public final class CalculadoraSaldo {
 
@@ -40,7 +39,7 @@ public final class CalculadoraSaldo {
         Map<Long, BigDecimal> falta = new LinkedHashMap<>();
         maisAntigasPrimeiro.forEach(v -> falta.put(v.getId(), v.getValor()));
 
-        // 1) Pagamentos em que ela marcou os itens quitam primeiro esses itens; a sobra vai para o "caixa".
+        // 1) Pagamentos com itens marcados quitam primeiro esses itens; a sobra vai para o "caixa".
         // 2) O caixa e os pagamentos sem itens quitam o que sobrou, da compra mais antiga para a mais nova.
         BigDecimal caixa = ZERO;
         for (Pagamento pagamento : pagamentos) {

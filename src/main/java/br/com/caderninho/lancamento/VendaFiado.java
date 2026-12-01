@@ -56,7 +56,7 @@ public class VendaFiado {
         }
     }
 
-    /** Fotografia dos dados, para o histórico de alterações. */
+    /** Estado atual, serializado no histórico de alterações. */
     public Map<String, Object> retrato() {
         Map<String, Object> dados = new LinkedHashMap<>();
         dados.put("clienteId", clienteId);
@@ -88,7 +88,7 @@ public class VendaFiado {
         return doCaderno ? "Compra anterior" : padrao;
     }
 
-    /** Nome para mostrar a ela: "Do caderno: picanha", "Do caderno", a descrição ou, sem descrição, {@code padrao}. */
+    /** Nome exibido no app: "Do caderno: picanha", "Do caderno", a descrição ou, sem descrição, {@code padrao}. */
     public String titulo(String padrao) {
         if (doCaderno) {
             return descricao == null ? "Do caderno" : "Do caderno: " + descricao;

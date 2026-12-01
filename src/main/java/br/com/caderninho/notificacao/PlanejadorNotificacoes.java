@@ -9,7 +9,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * Monta o aviso "vence hoje" com os nomes (classe pura, sem Spring).
+ * Monta o aviso "vence hoje" com os nomes dos clientes.
  * Só entra quem ainda deve algo que vence hoje; quem pagou tudo fica de fora.
  */
 public final class PlanejadorNotificacoes {

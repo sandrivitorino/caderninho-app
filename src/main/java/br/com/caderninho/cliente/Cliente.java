@@ -13,7 +13,7 @@ import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Um cliente do fiado: uma "página" do caderninho. */
+/** Cliente do fiado. */
 @Entity
 public class Cliente {
 
@@ -31,12 +31,11 @@ public class Cliente {
     private String tokenExtrato;
     private Instant cobradoEm;
 
-    /** Dia que o cliente combinou pagar ("Já cobrei → Vai pagar outro dia"). */
+    /** Data em que o cliente combinou pagar. */
     private LocalDate combinadoPara;
     private Instant criadoEm;
     private Instant excluidoEm;
 
-    /** Construtor vazio exigido pelo JPA. */
     protected Cliente() {
     }
 
@@ -56,7 +55,7 @@ public class Cliente {
         }
     }
 
-    /** Fotografia dos dados, para o histórico de alterações. */
+    /** Estado atual, serializado no histórico de alterações. */
     public Map<String, Object> retrato() {
         Map<String, Object> dados = new LinkedHashMap<>();
         dados.put("nome", nome);
@@ -88,7 +87,7 @@ public class Cliente {
     public Instant getExcluidoEm() { return excluidoEm; }
     public void setExcluidoEm(Instant excluidoEm) { this.excluidoEm = excluidoEm; }
 
-    // Duas instâncias são o mesmo cliente se têm o mesmo id (usado como chave de Map).
+    // Igualdade por id: Cliente é usado como chave de Map.
     @Override
     public boolean equals(Object outro) {
         return this == outro || (outro instanceof Cliente c && id != null && id.equals(c.id));

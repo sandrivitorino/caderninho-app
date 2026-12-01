@@ -32,7 +32,6 @@ public class ExtratoController {
         this.saldos = saldos;
     }
 
-    /** Uma linha do extrato. */
     public record Linha(LocalDate data, String descricao, boolean compra, boolean doCaderno, java.math.BigDecimal valor) {
 
         /** A dívida do caderno é a mais antiga: fica no fim da lista (mais recente primeiro). */

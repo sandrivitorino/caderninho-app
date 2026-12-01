@@ -15,7 +15,6 @@ import org.bouncycastle.jce.provider.BouncyCastleProvider;
  * Rodar uma vez e guardar o resultado nas variáveis de ambiente VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY.
  *
  * <pre>./mvnw -q compile exec:java -Dexec.mainClass=br.com.caderninho.ferramentas.GerarChavesVapid</pre>
- * ou pela IDE (botão "Run" no main).
  */
 public final class GerarChavesVapid {
 

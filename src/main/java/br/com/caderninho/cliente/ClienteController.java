@@ -51,15 +51,15 @@ public class ClienteController {
         this.relogio = relogio;
     }
 
-    /** Uma linha da lista: o link muda quando ela está escolhendo o cliente de uma venda ou pagamento. */
+    /** Linha da lista; o link muda quando a lista serve para escolher o cliente de uma venda ou pagamento. */
     public record LinhaCliente(Long id, String nome, BigDecimal saldo, String link) {
     }
 
-    /** Uma linha do histórico do cliente (venda ou pagamento), como no caderno. */
+    /** Item do histórico do cliente (venda ou pagamento). */
     public record Movimento(boolean venda, boolean doCaderno, LocalDate data, String titulo, LocalDate dataCobranca,
                             String forma, BigDecimal valor, String editarUrl, Instant criadoEm) {
 
-        /** Para ordenar: a dívida do caderno é a mais antiga de todas. */
+        /** A dívida do caderno ordena como a mais antiga. */
         LocalDate dataParaOrdem() {
             return doCaderno ? LocalDate.MIN : data;
         }
@@ -69,8 +69,6 @@ public class ClienteController {
     public record ItemAberto(Long vendaId, String titulo, LocalDate dataCobranca, BigDecimal restante,
                              BigDecimal valor, boolean parcial, boolean vencido) {
     }
-
-    // ---------- Lista ----------
 
     @GetMapping
     public String lista(@RequestParam(required = false) String q,
@@ -99,8 +97,6 @@ public class ClienteController {
         return "/clientes/" + id;
     }
 
-    // ---------- Novo cliente ----------
-
     /** Uma linha de "Já deve do caderno?" como foi digitada (texto, para voltar ao formulário se der erro). */
     public record LinhaCaderno(String valor, String cobranca, String descricao) {
 
@@ -113,7 +109,6 @@ public class ClienteController {
         }
     }
 
-    /** Linha já validada, pronta para gravar. */
     private record ItemCaderno(BigDecimal valor, LocalDate cobranca, String descricao) {
     }
 
@@ -124,10 +119,10 @@ public class ClienteController {
     }
 
     /**
-     * Cria o cliente e, se ela preencheu, as dívidas que ele já tinha no caderno (quantas linhas quiser).
-     * As linhas chegam como listas paralelas: cadernoValor[i], cadernoCobranca[i], cadernoDescricao[i].
-     * (Lemos pelo MultiValueMap porque um @RequestParam List com um valor só, como "120,50",
-     * seria quebrado na vírgula pelo Spring.)
+     * Cria o cliente e, opcionalmente, as dívidas que ele já tinha no caderno.
+     * As linhas chegam como listas paralelas (cadernoValor[i], cadernoCobranca[i], cadernoDescricao[i]),
+     * lidas do MultiValueMap porque um @RequestParam List com um único valor como "120,50"
+     * seria dividido na vírgula pelo Spring.
      */
     @PostMapping
     public String criar(@RequestParam(defaultValue = "") String nome,
@@ -187,12 +182,10 @@ public class ClienteController {
         return itens;
     }
 
-    /** Cada item ganha sua própria chave, derivada da chave do formulário (toque duplo não duplica). */
+    /** Chave de idempotência de cada item, derivada da chave do formulário. */
     private static String chaveDoItem(String chaveEnvio, int indice) {
         return UUID.nameUUIDFromBytes((chaveEnvio + ":" + indice).getBytes(StandardCharsets.UTF_8)).toString();
     }
-
-    // ---------- Página do cliente ----------
 
     @GetMapping("/{id}")
     public String pagina(@PathVariable Long id, Model model) {
@@ -242,8 +235,6 @@ public class ClienteController {
         return lista;
     }
 
-    // ---------- Editar e excluir ----------
-
     @GetMapping("/{id}/editar")
     public String editarFormulario(@PathVariable Long id, Model model) {
         Cliente c = clienteAtivo(id);
@@ -278,8 +269,6 @@ public class ClienteController {
         clientes.excluir(id);
         return "redirect:/clientes";
     }
-
-    // ---------- Apoio ----------
 
     private Cliente clienteAtivo(Long id) {
         Cliente cliente = clientes.obter(id);

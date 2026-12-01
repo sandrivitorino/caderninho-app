@@ -61,8 +61,6 @@ public class LancamentoController {
     public record Atalho(String rotulo, LocalDate data) {
     }
 
-    // =================== Vendas fiado ===================
-
     @GetMapping("/vendas/nova")
     public String novaVenda(@RequestParam(required = false) Long clienteId, Model model) {
         if (clienteId == null) {
@@ -165,8 +163,6 @@ public class LancamentoController {
         }
     }
 
-    // =================== Pagamentos ===================
-
     @GetMapping("/pagamentos/novo")
     public String novoPagamento(@RequestParam(required = false) Long clienteId, Model model) {
         if (clienteId == null) {
@@ -174,7 +170,7 @@ public class LancamentoController {
         }
         Cliente cliente = clienteAtivo(clienteId);
         BigDecimal saldo = saldos.resumo(clienteId).saldo();
-        // Sugere o saldo inteiro; ela muda se o pagamento for parcial.
+        // Sugere o saldo total; o valor pode ser alterado num pagamento parcial.
         String sugerido = saldo.signum() > 0 ? Dinheiro.numero(saldo) : "";
         prepararPagamento(model, cliente, null, sugerido, hoje(), FormaPagamento.DINHEIRO,
                 UUID.randomUUID().toString(), Set.of(), null);
@@ -272,8 +268,8 @@ public class LancamentoController {
     }
 
     /**
-     * O que o cliente deve, item por item, para ela marcar o que está sendo pago.
-     * Na edição, calcula sem o próprio pagamento: assim os itens que ele quitou aparecem (marcados).
+     * Itens em aberto do cliente, para marcar o que está sendo pago. Na edição, ignora o próprio
+     * pagamento para que os itens quitados por ele apareçam marcados.
      */
     private List<ItemPagavel> itensPagaveis(Long clienteId, Long pagamentoId, Set<Long> marcados) {
         ResumoCliente resumo = pagamentoId == null
@@ -292,8 +288,6 @@ public class LancamentoController {
         }
         return itens;
     }
-
-    // =================== Cobrar o resto ===================
 
     /** Depois de um pagamento que não quitou o que estava vencido: "Cobrar o resto em". */
     @GetMapping("/clientes/{id}/cobrar-resto")
@@ -333,8 +327,6 @@ public class LancamentoController {
         model.addAttribute("hoje", hoje());
         model.addAttribute("erro", erro);
     }
-
-    // =================== Apoio ===================
 
     private LocalDate hoje() {
         return LocalDate.now(relogio);

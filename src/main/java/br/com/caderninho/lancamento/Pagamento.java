@@ -42,7 +42,7 @@ public class Pagamento {
     private Instant excluidoEm;
 
     /**
-     * Vendas que ela marcou como pagas por este pagamento (ids). Vazio = quita as mais antigas primeiro.
+     * Vendas quitadas explicitamente por este pagamento (ids). Vazio = quita as mais antigas primeiro.
      * Fica na tabela pagamento_venda.
      */
     @ElementCollection(fetch = FetchType.EAGER)
@@ -69,7 +69,7 @@ public class Pagamento {
         }
     }
 
-    /** Fotografia dos dados, para o histórico de alterações. */
+    /** Estado atual, serializado no histórico de alterações. */
     public Map<String, Object> retrato() {
         Map<String, Object> dados = new LinkedHashMap<>();
         dados.put("clienteId", clienteId);

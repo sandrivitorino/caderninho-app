@@ -48,8 +48,6 @@ public class LancamentoService {
         this.transacao = new TransactionTemplate(gerenciadorTransacao);
     }
 
-    // ---------- Vendas fiado ----------
-
     /**
      * Registra uma venda fiado. Se a mesma {@code chaveEnvio} já foi usada (toque duplo em "Salvar"),
      * devolve a venda que já existe em vez de criar outra.
@@ -131,10 +129,8 @@ public class LancamentoService {
         return vendas.findById(id).orElseThrow(() -> new NoSuchElementException("Venda não encontrada: " + id));
     }
 
-    // ---------- Pagamentos ----------
-
     /**
-     * Registra um pagamento. Se o valor passar do que o cliente deve e ela ainda não confirmou,
+     * Registra um pagamento. Se o valor passar do que o cliente deve e não houver confirmação,
      * lança {@link PagamentoExcedeSaldoException} para a tela perguntar "registrar mesmo assim?".
      */
     public Pagamento registrarPagamento(Long clienteId, BigDecimal valor, LocalDate data, FormaPagamento forma,
@@ -244,8 +240,6 @@ public class LancamentoService {
         return pagamentos.findById(id).orElseThrow(() -> new NoSuchElementException("Pagamento não encontrado: " + id));
     }
 
-    // ---------- Consultas ----------
-
     public List<VendaFiado> vendasDoCliente(Long clienteId) {
         return vendas.findByClienteIdAndExcluidoEmIsNull(clienteId);
     }
@@ -253,8 +247,6 @@ public class LancamentoService {
     public List<Pagamento> pagamentosDoCliente(Long clienteId) {
         return pagamentos.findByClienteIdAndExcluidoEmIsNull(clienteId);
     }
-
-    // ---------- Apoio ----------
 
     /**
      * Proteção contra toque duplo:

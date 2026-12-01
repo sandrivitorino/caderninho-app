@@ -1,6 +1,6 @@
 // Tela de pagamento:
 // - ao marcar os itens que o cliente está pagando, o valor vira a soma deles
-//   (só se ela não tiver digitado um valor: o que ela digita nunca é trocado);
+//   (a menos que o valor tenha sido digitado à mão, que nunca é sobrescrito);
 // - embaixo do valor, avisa quanto ele vai continuar devendo ("Vai continuar devendo R$ 210,00").
 // (As contas são do Mascaras.somar e Mascaras.restante, testadas em src/test/js/mascaras.test.mjs.)
 (function () {

@@ -3,7 +3,6 @@ package br.com.caderninho.comum;
 import java.text.Normalizer;
 import java.util.Locale;
 
-/** Utilitários de texto. */
 public final class Texto {
 
     private Texto() {

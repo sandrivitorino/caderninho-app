@@ -12,10 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/**
- * Área do administrador (só role ADMIN, regra no SegurancaConfig):
- * ver o histórico de alterações e restaurar o que foi excluído por engano.
- */
+/** Histórico de alterações e restauração de registros excluídos (somente ADMIN). */
 @Controller
 @RequestMapping("/admin")
 public class AdminController {

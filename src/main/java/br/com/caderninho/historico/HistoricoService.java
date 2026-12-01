@@ -9,7 +9,6 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Registra toda alteração importante (criar, editar, excluir, restaurar) no histórico.
- * É isso que permite ao administrador ver o que mudou e desfazer exclusões.
  */
 @Service
 public class HistoricoService {

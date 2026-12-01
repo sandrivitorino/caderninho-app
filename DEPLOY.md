@@ -8,7 +8,7 @@ Guia para publicar o sistema numa hospedagem e instalar no celular.
 |---|---|
 | **HTTPS** (cadeado no endereço) | Login seguro e notificações push: o Chrome só permite push em HTTPS. |
 | **PostgreSQL com backup diário automático** | Perder um fiado é o pior que pode acontecer. **Confira que o backup está ativo antes de usar dados reais.** |
-| **Plano que não "dorme"** | Planos gratuitos desligam o servidor quando ninguém acessa. Desligado, ele não manda a notificação das 8h. |
+| **Plano que não "dorme"** | Planos gratuitos desligam o servidor quando ninguém acessa. Desligado, ele não manda as notificações agendadas. |
 | Rodar Docker *ou* Java 21 | O projeto tem `Dockerfile`. Sem Docker, basta `java -jar`. |
 | Fuso horário | **Não importa.** O app usa o relógio de Brasília internamente (`RelogioConfig`). |
 
@@ -23,7 +23,7 @@ Todas são **obrigatórias** no perfil `prod`. Se faltar alguma, a aplicação n
 | `DATABASE_URL` | Endereço JDBC do PostgreSQL | `jdbc:postgresql://host:5432/caderninho` |
 | `DATABASE_USERNAME` | Usuário do banco | `caderninho` |
 | `DATABASE_PASSWORD` | Senha do banco | (gerada pela hospedagem) |
-| `CADERNINHO_USUARIO` | Login da conta do açougue (pais) | `acougue` |
+| `CADERNINHO_USUARIO` | Login da conta do açougue | `acougue` |
 | `CADERNINHO_SENHA` | Senha da conta do açougue | escolha uma senha forte |
 | `CADERNINHO_ADMIN_USUARIO` | Seu login de administrador | `admin` |
 | `CADERNINHO_ADMIN_SENHA` | Sua senha de administrador | outra senha forte, diferente |
@@ -80,7 +80,7 @@ As tabelas são criadas sozinhas na primeira vez (Flyway).
 5. Excluir o cliente de teste.
 6. **Confirmar no painel da hospedagem que o backup diário do banco está ligado.**
 
-## 5. Instalar no Android da mãe
+## 5. Instalar no celular (Android)
 
 1. No celular dela, abrir o **Chrome** e entrar no endereço do Caderninho.
 2. Fazer login com a conta do açougue. Deixar marcado **Continuar conectado**.

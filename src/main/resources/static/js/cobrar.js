@@ -1,9 +1,8 @@
 // Botões que abrem o WhatsApp ("Cobrar" e "Abrir o WhatsApp de novo").
 //
-// No celular, o link é aberto NO PRÓPRIO TOQUE e na mesma tela: assim o navegador vai direto
-// para a conversa no app do WhatsApp, sem a página intermediária com o botão "Abrir app".
-// Quando ela sai para o WhatsApp, esta tela já vai para "Você enviou a cobrança?" (data-confirmar).
-// Sem JavaScript, o botão segue o link normal (abre o WhatsApp em outra aba).
+// No celular, o link precisa ser aberto dentro do mesmo gesto do toque para o navegador ir direto
+// ao app, sem a página intermediária "Abrir app". Ao sair para o WhatsApp, a tela avança para a
+// confirmação de envio (data-confirmar). Sem JavaScript, o botão segue o link normal.
 document.addEventListener('click', async (evento) => {
   const botao = evento.target.closest('a[data-link-whatsapp]');
   if (!botao) {
@@ -43,7 +42,7 @@ document.addEventListener('click', async (evento) => {
         window.location.href = confirmar;
       }
     };
-    // O WhatsApp abriu por cima: troca esta tela enquanto ela está lá.
+    // O WhatsApp abriu por cima: troca a tela em segundo plano.
     document.addEventListener('visibilitychange', () => { if (document.hidden) irParaConfirmar(); });
     setTimeout(irParaConfirmar, 2500);
   }
