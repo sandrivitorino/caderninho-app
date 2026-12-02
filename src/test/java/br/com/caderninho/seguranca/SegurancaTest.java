@@ -35,11 +35,9 @@ class SegurancaTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("<h1 class=\"nome-app\">Caderninho</h1>")))
                 .andExpect(content().string(containsString("class=\"boi-carregando\"")))
-                .andExpect(content().string(containsString("Abrindo o caderninho…")))
-                .andExpect(content().string(containsString("/js/entrar.js")))
-                // A página é pública (inclusive a tela de carregamento): não identifica o negócio.
-                .andExpect(content().string(not(containsString("Açougue"))))
-                .andExpect(content().string(not(containsString("Cici"))));
+                .andExpect(content().string(containsString(
+                        "Abrindo o caderninho do <strong>Açougue do Cici</strong>…")))
+                .andExpect(content().string(containsString("/js/entrar.js")));
     }
 
     @Test
@@ -51,7 +49,7 @@ class SegurancaTest {
 
     @Test
     void cacheDoAppRenovadoParaIconeNovo() throws Exception {
-        mvc.perform(get("/sw.js")).andExpect(content().string(containsString("caderninho-v4")));
+        mvc.perform(get("/sw.js")).andExpect(content().string(containsString("caderninho-v5")));
     }
 
     @Test

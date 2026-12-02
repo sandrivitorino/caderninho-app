@@ -602,6 +602,7 @@ h2 {
 .tela-carregando[hidden] { display: none; }
 .tela-carregando.visivel { opacity: 1; }
 .tela-carregando .legenda { margin: 0; color: var(--apagado); }
+.tela-carregando .legenda strong { color: var(--bordo); font-weight: 800; }
 .boi-carregando { width: 12rem; height: 10rem; overflow: visible; color: var(--bordo);
     transform-origin: 50% 60%; }
 .boi-carregando .traco > * { fill: var(--fundo); stroke: currentColor; stroke-width: 7;
