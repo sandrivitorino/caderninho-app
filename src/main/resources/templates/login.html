@@ -5,7 +5,7 @@
 <main class="conteudo pagina-login">
     <div class="marca-login">
         <img th:src="@{/icones/icone-192.png}" alt="" width="72" height="72">
-        <p class="nome-acougue">Caderninho do <span>Açougue do Cici</span></p>
+        <h1 class="nome-app">Caderninho</h1>
     </div>
     <p class="aviso erro" th:if="${param.error}">Usuário ou senha incorretos.</p>
     <p class="aviso erro" th:if="${param.bloqueado}">Muitas tentativas erradas. Tente de novo em 15 minutos.</p>
@@ -53,7 +53,6 @@
                 <path class="boca" d="M282 534 C302 541 328 541 348 534"/>
             </g>
         </svg>
-        <p class="nome-acougue">Caderninho do <span>Açougue do Cici</span></p>
         <p class="legenda">Abrindo o caderninho…</p>
     </div>
     <script th:src="@{/js/entrar.js}" defer></script>

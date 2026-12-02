@@ -7,6 +7,7 @@ import static org.springframework.security.test.web.servlet.response.SecurityMoc
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -29,13 +30,28 @@ class SegurancaTest {
     MockMvc mvc;
 
     @Test
-    void telaDeLoginTemNomeDoAcougueEBoiCarregando() throws Exception {
+    void telaDeLoginNeutraComBoiCarregando() throws Exception {
         mvc.perform(get("/login"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Caderninho do <span>Açougue do Cici</span>")))
+                .andExpect(content().string(containsString("<h1 class=\"nome-app\">Caderninho</h1>")))
                 .andExpect(content().string(containsString("class=\"boi-carregando\"")))
                 .andExpect(content().string(containsString("Abrindo o caderninho…")))
-                .andExpect(content().string(containsString("/js/entrar.js")));
+                .andExpect(content().string(containsString("/js/entrar.js")))
+                // A página é pública (inclusive a tela de carregamento): não identifica o negócio.
+                .andExpect(content().string(not(containsString("Açougue"))))
+                .andExpect(content().string(not(containsString("Cici"))));
+    }
+
+    @Test
+    void appInstaladoSeChamaCaderninho() throws Exception {
+        mvc.perform(get("/manifest.json"))
+                .andExpect(content().string(containsString("\"name\": \"Caderninho\"")))
+                .andExpect(content().string(not(containsString("Açougue"))));
+    }
+
+    @Test
+    void cacheDoAppRenovadoParaIconeNovo() throws Exception {
+        mvc.perform(get("/sw.js")).andExpect(content().string(containsString("caderninho-v4")));
     }
 
     @Test

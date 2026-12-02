@@ -591,10 +591,8 @@ h2 {
 .area:has(.pagina-login) .topo { display: none; }
 .pagina-login { max-width: 26rem; padding-top: 2.5rem; }
 .marca-login { text-align: center; margin-bottom: 1.25rem; }
-.marca-login img { border-radius: 18px; box-shadow: var(--sombra); }
-.marca-login .nome-acougue { margin: 0.6rem 0 0; }
-.nome-acougue { font-size: 1.2rem; font-weight: 800; line-height: 1.25; text-align: center; }
-.nome-acougue span { display: block; color: var(--bordo); font-size: 1.45rem; }
+.marca-login img { border-radius: 22%; box-shadow: var(--sombra); }
+.nome-app { margin: 0.6rem 0 0; font-size: 1.6rem; font-weight: 800; line-height: 1.2; color: var(--tinta); }
 
 /* Tela "Abrindo o caderninho…": boi que se desenha, ganha cor e mostra o rosto (js/entrar.js). */
 .tela-carregando { position: fixed; inset: 0; z-index: 50; background: var(--fundo);
@@ -603,7 +601,6 @@ h2 {
 /* Sem isto o "display: flex" acima anula o atributo hidden e a tela invisível bloqueia o login. */
 .tela-carregando[hidden] { display: none; }
 .tela-carregando.visivel { opacity: 1; }
-.tela-carregando .nome-acougue { margin: 0.4rem 0 0; }
 .tela-carregando .legenda { margin: 0; color: var(--apagado); }
 .boi-carregando { width: 12rem; height: 10rem; overflow: visible; color: var(--bordo);
     transform-origin: 50% 60%; }
