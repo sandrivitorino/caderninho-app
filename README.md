@@ -4,6 +4,14 @@ Sistema de controle de fiado para um açougue de bairro, feito para ser usado no
 
 O açougue controlava tudo num caderno de papel: quem comprou, quanto deve e quando combinou pagar. A parte mais difícil não era anotar, era **cobrar**: lembrar quem venceu, quem pagou só uma parte e mandar mensagem para cada cliente. O Caderninho substitui o caderno, faz as contas sozinho, avisa o que vence no dia e deixa a cobrança pelo WhatsApp a dois toques.
 
+<p align="center">
+  <img src="docs/imagens/hoje.png" alt="Tela Hoje: dinheiro na rua e clientes vencidos" width="200">
+  <img src="docs/imagens/cliente.png" alt="Cliente com pagamento parcial e o que falta pagar" width="200">
+  <img src="docs/imagens/clientes.png" alt="Lista de clientes com o saldo de cada um" width="200">
+  <img src="docs/imagens/extrato.png" alt="Extrato do mês: vendido fiado e recebido" width="200">
+</p>
+<p align="center"><sub>Dados fictícios.</sub></p>
+
 ## Funcionalidades
 
 - **Fiado e pagamentos**: vendas com data de cobrança, pagamentos parciais ou por item, e crédito quando o cliente paga a mais.
